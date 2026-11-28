@@ -339,15 +339,14 @@ Kurallar:
 2. Ton: ${(a.ton || "resmi").toLowerCase()}.${a.kime ? "\n3. Okuyacak kişi: " + a.kime + "." : ""}
 4. Emin olmadığın deyim veya terim varsa sonunda ayrıca belirt.
 
-Hangi dile çevireceğini başlamadan bana sor.
+${a.dil ? "Hedef dil: " + a.dil + "." : "Hangi dile çevireceğini başlamadan bana sor."}
 
 Metin:
 ${a.mesaj || "[metni buraya yapıştır]"}`;
     return `Sen dikkatli bir yazı editörüsün.
 
 Görev: Bir ${(a.tur || "metin").toLowerCase()} yazmama yardım et.
-Kime: ${a.kime || "[alıcı]"}
-Ton: ${(a.ton || "resmi").toLowerCase()}
+${a.kime ? "Kime: " + a.kime + "\n" : ""}Ton: ${(a.ton || "resmi").toLowerCase()}
 Söylemek istediğim (dağınık olabilir):
 ${a.mesaj || "[ne söylemek istiyorsun]"}
 
@@ -464,7 +463,7 @@ ${oran}`
 
 Konu: ${a.konu || "[konu]"}
 Detaylar: ${a.detay || "[detaylar]"}
-${a.butce ? "Bütçe: " + a.butce + "\n" : ""}${a.kisit ? "Kısıtlar: " + a.kisit + "\n" : ""}
+${a.butce ? "Bütçe: " + a.butce + "\n" : ""}${a.kisit ? "Hedef ve kısıtlar: " + a.kisit + "\n" : ""}
 Kurallar:
 1. Sonucu tablo olarak ver; Google E-Tablolar'a yapıştırabileceğim biçimde olsun.
 2. ${a.konu === "Alışverişte karşılaştırma" ? "Ürünleri fiyat, garanti, kullanıcı şikayetleri ve bana uygunluk açısından karşılaştır. Fiyatların güncel olmayabileceğini belirt ve her biri için kontrol edebileceğim kaynak göster." : a.konu === "Seyahat planı" ? "Günleri saat aralıklarıyla planla, yol sürelerini gerçekçi tut, her gün bir boşluk bırak." : a.konu === "Aylık bütçe" ? "Gelir ve giderleri kategorilere ayır, kısabileceğim 3 kalemi öner. Yatırım tavsiyesi verme." : "Gerçekçi ol; bir güne en fazla 3 büyük iş koy."}
@@ -617,7 +616,7 @@ Kurallar:
     {k: "dil", s: "Dil", t: "secim", o: ["Türkçe", "İngilizce", "Sözsüz"]},
     {k: "konu", s: "Konu ve duygu", t: "uzun", ph: "Örnek: eşimin doğum günü, 12. evlilik yılımız, neşeli. Kendi sözün varsa buraya yapıştır."}
   ],
-  sablon: a => a.dil === "Sözsüz" ? `Bir müzik yapay zekasına yazılacak stil isteği hazırla.
+  sablon: a => (a.dil === "Sözsüz" || a.ne === "Video arka plan müziği") ? `Bir müzik yapay zekasına yazılacak stil isteği hazırla.
 
 Ne için: ${a.ne || "video arka planı"}
 Tür: ${a.tur || "[tür]"}
@@ -671,13 +670,12 @@ Beyaz arka plan. 4 farklı seçenek göster.`;
       "Instagram tanıtım gönderisi": "Bir tanıtım gönderisi için görsel fikri ve açıklama yaz. İlk cümle merak uyandırsın, sonda tek bir çağrı (WhatsApp'tan yazın gibi) olsun.",
       "Kampanya metni": "Bir kampanya için kısa metin yaz: tek teklif, son tarih, nasıl yararlanılacağı. Abartılı vaat kullanma.",
       "WhatsApp hazır cevaplar": "Müşterilerin en sık sorduğu 8 soruya (fiyat, adres, çalışma saatleri, randevu gibi) kısa ve samimi hazır cevaplar yaz. Fiyatı bilmediğin yere [fiyat] yaz.",
-      "Müşteri yorumuna cevap": "Aşağıya yapıştıracağım müşteri yorumuna cevap yaz. Olumsuzsa savunmaya geçme; özür, çözüm ve iletişim yolu sun."
+      "Müşteri yorumuna cevap": "Aşağıdaki müşteri yorumuna cevap yaz. Olumsuzsa savunmaya geçme; özür, çözüm ve iletişim yolu sun."
     }[a.ne] || "Bir tanıtım metni yaz.";
     return `Sen küçük işletmelere çalışan bir reklam metni yazarısın.
 
 İşletme: ${a.isletme || "[işletme]"}
-Yer: ${a.yer || "[şehir/semt]"}
-Farkımız: ${a.fark || "[fark]"}
+${a.yer ? "Yer: " + a.yer + "\n" : ""}${a.fark ? (a.ne === "Kampanya metni" ? "Kampanya: " : a.ne === "WhatsApp hazır cevaplar" ? "Sık sorulanlar: " : "Farkımız: ") + a.fark + "\n" : ""}${a.yorum ? "\nMüşteri yorumu:\n" + a.yorum + "\n" : ""}
 
 Görev: ${gorev}
 
@@ -747,7 +745,7 @@ const MAIN = {
   cv: {t: "ChatGPT", u: "https://chatgpt.com/"},
   yazi: {t: "ChatGPT", u: "https://chatgpt.com/"},
   ogren: {t: "Gemini", u: "https://gemini.google.com/"},
-  foto: {t: "Gemini", u: "https://gemini.google.com/"},
+  foto: {t: "Gemini", u: "https://gemini.google.com/", sonra: "Fotoğrafla çalışıyorsan önce Gemini'de + ile fotoğrafını ekle."},
   asistan: {t: "ChatGPT", u: "https://chatgpt.com/"},
   video: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sahne isteklerini Google Flow'a (labs.google/fx/tools/flow) yapıştır."},
   insta: {t: "ChatGPT", u: "https://chatgpt.com/"},
@@ -755,7 +753,80 @@ const MAIN = {
   muzik: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sözleri ve stil satırını Suno'ya (suno.com) yapıştır."},
   esnaf: {t: "ChatGPT", u: "https://chatgpt.com/", logo: {t: "Ideogram", u: "https://ideogram.ai/"}}
 };
-const ASK = {cv: ["poz", "den", "elde"], yazi: ["tur", "mesaj", "ton"], ogren: ["konu", "sev", "amac"], foto: ["tur", "ad"], asistan: ["konu", "detay"], video: ["tur", "konu", "sure"], insta: ["tip", "konu", "kitle"], youtube: ["konu", "format", "tur"], muzik: ["ne", "tur", "konu"], esnaf: ["ne", "isletme", "yer"]};
+const C2 = (k, s, o) => ({k, s, t: "secim", o});
+const T2 = (k, s, ph, uzun) => ({k, s, t: uzun ? "uzun" : "metin", ph});
+const ASKQ = {
+  cv: a => [T2("poz", "Hangi işe başvuruyorsun?", "Örnek: muhasebe asistanı"), C2("den", "Kaç yıl deneyimin var?", ["Yeni mezun", "1-3 yıl", "3-10 yıl", "10 yıldan fazla"]), C2("elde", "Elinde ne var?", ["Eski CV'm var", "LinkedIn profilim var", "Hiçbir şey yok"])],
+  yazi: a => {
+    const m = {
+      "E-posta": ["E-postada ne söylemek istiyorsun?", "Örnek: müdürüme pazartesi izin almak istediğimi yazacağım"],
+      "Dilekçe": ["Dilekçe kime ve ne için?", "Örnek: belediyeye, sokağımızdaki çukurun kapatılması için"],
+      "Şikayet metni": ["Neyi şikayet ediyorsun? Ne oldu?", "Örnek: kargom 10 gündür gelmedi, müşteri hizmetleri dönmüyor"],
+      "Sosyal medya yazısı": ["Ne hakkında paylaşacaksın?", "Örnek: yeni açtığım kafenin ilk haftası"],
+      "Kendi metnimi düzelt": ["Düzeltilecek metni yapıştır", "Metnini buraya yapıştır"],
+      "Çeviri": ["Çevrilecek metni yapıştır", "Metni buraya yapıştır"]
+    }[a.tur] || ["Ne söylemek istiyorsun?", "Kendi kelimelerinle yaz"];
+    return [C2("tur", "Ne yazmak istiyorsun?", ["E-posta", "Dilekçe", "Şikayet metni", "Sosyal medya yazısı", "Kendi metnimi düzelt", "Çeviri"]), T2("mesaj", m[0], m[1], true),
+      a.tur === "Çeviri" ? C2("dil", "Hangi dile çevrilsin?", ["İngilizce", "Türkçe", "Almanca", "Arapça", "Rusça"]) : C2("ton", "Nasıl bir dil olsun?", ["Resmi", "Samimi", "Kararlı ama kibar"])];
+  },
+  ogren: a => [T2("konu", "Ne öğrenmek istiyorsun?", "Örnek: İngilizce konuşma, Excel, TYT matematik"), C2("sev", "Bu konuda seviyen ne?", ["Hiç bilmiyorum", "Biraz biliyorum", "Orta seviye"]), C2("amac", "Ne için öğreniyorsun?", ["Sınav", "İş", "Konuşma pratiği", "Merak"])],
+  foto: a => {
+    const q = {
+      "Kutulu oyuncak figür": T2("ad", "Kutunun üstüne hangi isim yazılsın?", "Örnek: Bahçıvan Sinan"),
+      "Karikatür": T2("ad", "Karikatürde ne olsun? (mesleğin, hobin)", "Örnek: bahçıvan, elinde budama makası"),
+      "Profesyonel profil fotoğrafı": T2("detay", "Kıyafet veya arka plan isteğin var mı?", "Örnek: lacivert ceket, açık gri arka plan"),
+      "Eski fotoğrafı onar": C2("yer", "Onarılan fotoğrafı nerede kullanacaksın?", ["Instagram gönderisi", "Profil fotoğrafı", "Baskı"]),
+      "Film karesi havası": T2("detay", "Nasıl bir hava olsun?", "Örnek: 80'ler İstanbul, yağmurlu akşam"),
+      "Sıfırdan görsel": T2("ad", "Ne görmek istiyorsun? Anlat.", "Örnek: Kapadokya'da gün doğumunda balonlar, yağlı boya tarzı", true)
+    }[a.tur] || T2("ad", "Detay", "");
+    return [C2("tur", "Ne yapmak istiyorsun?", ["Kutulu oyuncak figür", "Karikatür", "Profesyonel profil fotoğrafı", "Eski fotoğrafı onar", "Film karesi havası", "Sıfırdan görsel"]), q];
+  },
+  asistan: a => {
+    const m = {
+      "Aylık bütçe": [T2("detay", "Aylık gelirin ve ana giderlerin neler?", "Örnek: maaş 45.000 TL; kira 15.000, market 9.000, faturalar 3.500, taksit 6.000", true), T2("kisit", "Hedefin ne?", "Örnek: ayda 5.000 TL biriktirmek")],
+      "Seyahat planı": [T2("detay", "Nereye, kaç gün, kaç kişi?", "Örnek: 3 kişilik aile, Antalya'ya 4 gün, çocuklar 6 ve 9 yaşında", true), T2("butce", "Bütçen ne kadar?", "Örnek: 25.000 TL")],
+      "Alışverişte karşılaştırma": [T2("detay", "Ne almak istiyorsun, nerede kullanacaksın?", "Örnek: 4 kişilik aile için bulaşık makinesi", true), T2("butce", "En fazla ne kadar harcayabilirsin?", "Örnek: 20.000 TL")],
+      "Haftalık plan ve yapılacaklar": [T2("detay", "Bu hafta neler yapman gerekiyor?", "Örnek: 2 müşteri toplantısı, vergi beyannamesi, veli toplantısı, 3 gün spor", true), T2("kisit", "Ne zamanlar müsaitsin?", "Örnek: hafta içi 18:00'den sonra")],
+      "Haftalık yemek planı": [T2("detay", "Kaç kişisiniz, neleri yemezsiniz?", "Örnek: 4 kişi, çocuklar balık sevmiyor", true), T2("butce", "Haftalık market bütçen?", "Örnek: 3.000 TL")]
+    }[a.konu] || [T2("detay", "Detaylar", "", true), T2("kisit", "Ek bilgi", "")];
+    return [C2("konu", "Neye yardım lazım?", ["Aylık bütçe", "Seyahat planı", "Alışverişte karşılaştırma", "Haftalık plan ve yapılacaklar", "Haftalık yemek planı"])].concat(m);
+  },
+  video: a => {
+    const m = {
+      "Ürün tanıtımı": ["Hangi ürün, kime satıyorsun?", "Örnek: el yapımı lavanta sabunu, 25-45 yaş kadınlar"],
+      "Reels veya Shorts": ["Video ne anlatsın?", "Örnek: 3 adımda balkon bahçesi kurmak"],
+      "Kısa hikaye veya animasyon": ["Hikaye ne?", "Örnek: yağmurda kaybolan bir kedinin eve dönüşü"],
+      "Fotoğrafı hareketlendir": ["Fotoğrafta ne var, nasıl hareket etsin?", "Örnek: dedemin eski fotoğrafı; gülümsesin, el sallasın"]
+    }[a.tur] || ["Konu", ""];
+    return [C2("tur", "Ne tür video?", ["Ürün tanıtımı", "Reels veya Shorts", "Kısa hikaye veya animasyon", "Fotoğrafı hareketlendir"]), T2("konu", m[0], m[1], true), C2("sure", "Toplam süre", ["8 saniye", "30 saniye", "1 dakika"])];
+  },
+  insta: a => {
+    const ph = {"Kişisel marka": "Örnek: evde fitness koçluğu", "İşletme": "Örnek: Kadıköy'de kahve dükkânı", "Hobi veya bilgi sayfası": "Örnek: bahçe ve peyzaj ipuçları", "Yüzsüz sayfa": "Örnek: az bilinen tarih bilgileri"}[a.tip] || "";
+    return [C2("tip", "Hesap türü", ["Kişisel marka", "İşletme", "Hobi veya bilgi sayfası", "Yüzsüz sayfa"]), T2("konu", "Hesabın konusu ne?", ph), T2("kitle", "Kime hitap ediyor?", "Örnek: 25-40 yaş, evden çalışanlar")];
+  },
+  youtube: a => [T2("konu", "Kanalın konusu ne?", "Örnek: GTA 6 haberleri"), C2("format", "Nasıl bir kanal?", ["Yüzümü gösteririm", "Yüzsüz ama kendi sesim", "Tamamen yapay zeka"]), C2("tur", "Hangi tür video?", ["Shorts", "Uzun video", "İkisi de"])],
+  muzik: a => {
+    const tarz = C2("tur", "Hangi tarz?", ["Pop", "Akustik", "Arabesk", "Rap", "Türk halk müziği"]);
+    const m = {
+      "Hediye şarkı": [T2("konu", "Kime, hangi vesileyle? Neler geçsin?", "Örnek: eşime, 12. evlilik yıldönümü; ilk tanıştığımız Kadıköy vapuru", true), tarz],
+      "Video arka plan müziği": [T2("konu", "Video ne hakkında, nasıl bir duygu?", "Örnek: bahçe düzenleme videosu, huzurlu"), C2("tur", "Hangi tarz?", ["Lo-fi", "Akustik", "Sinematik", "Elektronik"])],
+      "Kendi şarkı sözüm var": [T2("konu", "Sözlerini yapıştır", "Şarkı sözlerin", true), tarz],
+      "İşletmem için jingle": [T2("konu", "İşletmenin adı ne, ne satıyorsun?", "Örnek: Bahçem Peyzaj, bahçe düzenleme"), C2("tur", "Hangi tarz?", ["Neşeli pop", "Akustik", "Elektronik"])]
+    }[a.ne] || [T2("konu", "Konu", ""), tarz];
+    return [C2("ne", "Ne için müzik?", ["Hediye şarkı", "Video arka plan müziği", "Kendi şarkı sözüm var", "İşletmem için jingle"])].concat(m);
+  },
+  esnaf: a => {
+    const list = [C2("ne", "Ne lazım?", ["Logo", "Google Haritalar açıklaması", "Instagram tanıtım gönderisi", "Kampanya metni", "WhatsApp hazır cevaplar", "Müşteri yorumuna cevap"]), T2("isletme", "İşletmenin adı ne, ne iş yapıyorsun?", "Örnek: Bahçem Peyzaj, bahçe düzenleme")];
+    const third = {
+      "Google Haritalar açıklaması": T2("yer", "Hangi şehir ve semttesin?", "Örnek: İstanbul, Beykoz"),
+      "Instagram tanıtım gönderisi": T2("fark", "Seni rakiplerinden ayıran ne?", "Örnek: ücretsiz keşif, 2 yıl bakım garantisi"),
+      "Kampanya metni": T2("fark", "Kampanya ne? (indirim, son tarih)", "Örnek: Aralık sonuna kadar bahçe bakımında %20 indirim"),
+      "WhatsApp hazır cevaplar": T2("fark", "Müşteriler en çok ne soruyor?", "Örnek: fiyat, keşif ücreti, ne kadar sürer"),
+      "Müşteri yorumuna cevap": T2("yorum", "Müşterinin yorumunu yapıştır", "Yorumu buraya yapıştır", true)
+    }[a.ne];
+    return third ? list.concat([third]) : list;
+  }
+};
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const $ = id => document.getElementById(id);
@@ -766,7 +837,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } c
 
 let cur = null, qi = 0, ans = {};
 const cat = () => CATS.find(c => c.id === cur);
-const qs = () => { const c = cat(); return ASK[c.id].map(k => c.sorular.find(q => q.k === k)).filter(Boolean); };
+const qs = () => ASKQ[cur](ans);
 
 function show(v) {
   ["vHome", "vAsk", "vRes"].forEach(id => $(id).classList.toggle("on", id === v));
