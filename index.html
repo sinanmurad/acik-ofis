@@ -4,268 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Açık Ofis</title>
-<meta name="description" content="Yapay zekayı bedava ve doğru kullan: ne soracağını toparla, ücretsiz araçla yap, satılan kursların gerçeğini gör.">
+<meta name="description" content="Yapay zekaya ne yaptırmak istediğini seç, 3 soruyu cevapla, hazır isteği kopyala. Bedava.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, honest, plain Turkish; a helper, not a salesman
-   IDEA an architect's floor plan of your own AI office: every task is a room that gets built as you work
-   PICTURE isometric blueprint of 12 rooms; floor, walls, desk, worker, light appear per finished step
-   COLOUR blueprint blue field, white lines, sodium-yellow light for finished rooms, red only for warnings
-   TYPE Archivo 800 display + Archivo text, Archivo Narrow for plan labels
-   LAYOUT laptop: title + room list left, plan right in the blue band; phone: title, plan, room list, then the room's steps */
+/* VOICE plain, calm, one thing at a time
+   IDEA a blueprint office: pick a room, answer three questions, the light comes on
+   PICTURE a small phone that plays the three steps on loop; a room that lights up when you copy
+   COLOUR blueprint blue band, white page, sodium-yellow for the one action
+   TYPE Archivo 800 + Archivo
+   LAYOUT one column flow: choose -> questions -> result; extras folded away */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c33);--ink:light-dark(#0d1b2e,#e8f0ff);--muted:light-dark(#475569,#a9bad6);--line:light-dark(#0b4f8a,#9cc2ff);--soft:light-dark(#eef3fa,#10294a);--rule:light-dark(#d3dceb,#1f3d66);--plan:light-dark(#0b3a6e,#0b2747);--lit:#ffc21a;--warn:light-dark(#b3121f,#ff7b7b);--ok:light-dark(#0b7a46,#5fd69a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--line)}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800}
-h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
-h3{font-size:20px;font-weight:700}
-p{margin:.4em 0 .8em}
-.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.6vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
 .hero{background:var(--plan);color:#eaf2ff}
-.hero a{color:#ffe28a}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro plan" "rooms plan";gap:8px 40px;align-items:start}
-.intro{grid-area:intro}
-.hero-grid .plan{grid-area:plan;align-self:center}
-.hero-grid .rooms{grid-area:rooms}
-.lede{font-size:18px;color:#cfe0ff;max-width:34em}
-.plan{position:relative;aspect-ratio:3/2;width:100%}
-.plan svg{position:absolute;inset:0;width:100%;height:100%}
-.plan .room{cursor:pointer}
-.plan .room:focus{outline:none}
-.plan .room:focus .fl,.plan .room.sel .fl{stroke:var(--lit);stroke-width:2.5}
-.meter{margin-top:14px;font:500 15px/1.3 "Archivo Narrow",sans-serif;color:#cfe0ff}
-.meter b{color:var(--lit)}
-.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:18px;padding:0;list-style:none}
-.rooms button{width:100%;min-height:44px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.07);color:#eaf2ff;border:1px solid rgba(207,224,255,.25);border-radius:8px;padding:8px 10px;font:500 15px/1.2 Archivo,sans-serif;cursor:pointer}
-.rooms button:hover{background:rgba(255,255,255,.14)}
-.rooms button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
-.rooms button[aria-current=true]{border-color:var(--lit);background:rgba(255,194,26,.14)}
-.rooms .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px "Archivo Narrow",sans-serif;border:1px solid #9cc2ff}
-.rooms .done .n{background:var(--lit);color:#0b2747;border-color:var(--lit)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:20px;border-top:1px solid var(--rule);padding-top:20px}
-.fact b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1;color:var(--line)}
-.fact span{color:var(--muted);font-size:15px}
-.fact a{font-size:13px}
-.detail-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
-.detail-head p{color:var(--muted);margin:6px 0 0;max-width:40em}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;border-bottom:2px solid var(--rule)}
-.tabs button{flex:none;min-height:44px;padding:8px 14px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);font:700 15px Archivo,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
-.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink)}
-.tabs button:focus-visible{outline:2px solid var(--line)}
-.tabs .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--rule);flex:none}
-.tabs .on .ck{background:var(--lit);border-color:var(--lit)}
-.pane{background:var(--soft);border-radius:0 0 10px 10px;padding:clamp(16px,3vw,28px)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.field{margin-bottom:14px}
-.field label{display:block;font-weight:700;margin-bottom:6px}
-.field small{color:var(--muted);font-weight:400}
-input[type=text],textarea,select{width:100%;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px}
+body.flow .hero{display:none}
+.bar{display:none;background:var(--plan);padding:10px max(5vw,16px)}
+body.flow .bar{display:block}
+.bar button{background:none;border:0;color:#eaf2ff;font:800 20px Archivo,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;padding:0}
+.bar svg{width:34px;height:30px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.hero p{font-size:19px;color:#cfe0ff;margin:14px 0 0;max-width:30em}
+.steps3{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
+.steps3 li{display:flex;align-items:center;gap:8px;font:700 16px "Archivo Narrow",sans-serif;color:#eaf2ff}
+.steps3 b{width:28px;height:28px;border-radius:50%;background:var(--lit);color:#0b2747;display:grid;place-items:center;font-size:15px}
+.phone{width:200px;height:300px;border-radius:28px;border:3px solid #9cc2ff;background:#0b2747;position:relative;overflow:hidden;flex:none}
+.phone .sc{position:absolute;inset:14px;opacity:0;animation:show 9s infinite}
+.phone .s2{animation-delay:3s}.phone .s3{animation-delay:6s}
+@keyframes show{0%{opacity:0}4%{opacity:1}30%{opacity:1}34%{opacity:0}100%{opacity:0}}
+.cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 14px "Archivo Narrow",sans-serif;color:var(--lit)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tiles i{height:56px;border-radius:10px;background:rgba(207,224,255,.14);display:block}
+.tiles i.on{background:rgba(255,194,26,.35);outline:2px solid var(--lit)}
+.finger{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);left:126px;top:88px;animation:tap 3s infinite}
+@keyframes tap{0%,40%{transform:scale(1);opacity:.9}50%{transform:scale(.7);opacity:1}60%,100%{transform:scale(1);opacity:.9}}
+.ln{height:9px;border-radius:5px;background:rgba(207,224,255,.3);margin:9px 0}
+.cbtn{margin-top:16px;height:40px;border-radius:10px;background:var(--lit);color:#0b2747;display:grid;place-items:center;font:700 15px Archivo,sans-serif;position:relative}
+.cbtn span{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;background:#5fd69a;opacity:0;animation:done 3s infinite;animation-delay:3s}
+@keyframes done{0%,45%{opacity:0}55%,100%{opacity:1}}
+.bub{border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.3;margin-bottom:8px;opacity:0;animation:pop 3s infinite;animation-delay:6s}
+.bub.me{background:var(--lit);color:#0b2747;margin-left:30px}
+.bub.ai{background:rgba(207,224,255,.18);color:#eaf2ff;margin-right:20px;animation-name:pop2}
+@keyframes pop{0%,10%{opacity:0;transform:translateY(8px)}20%,100%{opacity:1;transform:none}}
+@keyframes pop2{0%,45%{opacity:0;transform:translateY(8px)}55%,100%{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:20px}
+.card{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-height:132px;padding:16px;border:1.5px solid var(--rule);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line);transform:translateY(-2px)}
+.card:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.card svg{width:34px;height:34px;color:var(--line)}
+.card b{font-size:18px;line-height:1.2}
+.card small{color:var(--muted);font-size:14px;line-height:1.35}
+.card.done{border-color:var(--lit);background:color-mix(in srgb,var(--lit) 10%,var(--bg))}
+.view{display:none}.view.on{display:block}
+.back{background:none;border:0;color:var(--line);font:700 16px Archivo,sans-serif;cursor:pointer;min-height:44px;padding:0}
+.dots{display:flex;gap:6px;margin:14px 0 22px}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--rule)}
+.dots i.on{background:var(--line)}
+.q h2{margin-bottom:18px}
+.opts{display:grid;gap:10px;max-width:560px}
+.opt{min-height:56px;padding:12px 18px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:500 18px Archivo,sans-serif;text-align:left;cursor:pointer}
+.opt:hover,.opt.sel{border-color:var(--line);background:color-mix(in srgb,var(--line) 10%,var(--bg))}
+.opt:focus-visible{outline:3px solid var(--lit)}
+input[type=text],textarea{width:100%;max-width:560px;font:18px/1.4 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:12px;padding:14px}
 textarea{min-height:120px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--line);outline-offset:1px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips label{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:500}
-.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips input:checked+span{font-weight:700}
-.chips label:has(input:checked){border-color:var(--line);background:color-mix(in srgb,var(--line) 12%,var(--bg))}
-.chips label:has(input:focus-visible){outline:2px solid var(--line)}
-.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:0;background:var(--line);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
-.btn:hover{filter:brightness(1.1)}
-.btn:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+input:focus,textarea:focus{outline:2px solid var(--line);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:52px;padding:12px 22px;border-radius:12px;border:0;background:var(--line);color:#fff;font:700 18px Archivo,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.btn.big{background:var(--lit);color:#0b2747;font-size:20px;min-height:60px}
 .btn.ghost{background:transparent;color:var(--line);border:1.5px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.prompt{font:15px/1.5 ui-monospace,Menlo,monospace;min-height:220px;background:var(--bg)}
-.note{font-size:14px;color:var(--muted)}
-.tools{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.tools li{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
-.tools b{display:block}
-.tools span{font-size:14px;color:var(--muted)}
-ol.steps{padding-left:1.3em;margin:0}
-ol.steps li{margin-bottom:10px}
-.ex{display:block;margin-top:4px;padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.did{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700;min-height:44px;cursor:pointer}
-.did input{width:22px;height:22px;accent-color:var(--line)}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:22px;border:1.5px solid var(--rule);border-radius:10px;overflow:hidden}
-.vs>div{padding:16px 18px}
-.vs .sold{background:color-mix(in srgb,var(--warn) 7%,var(--bg))}
-.vs .free{background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
-.vs h3{font-size:17px;margin-bottom:6px}
-.vs .sold h3{color:var(--warn)}
-.vs .free h3{color:var(--ok)}
-.truth{margin-top:16px;padding:14px 18px;border:1.5px dashed var(--warn);border-radius:10px}
-.truth h3{font-size:17px;color:var(--warn);margin-bottom:4px}
-.truth ul{margin:0;padding-left:1.2em}
-.src{margin-top:14px;font-size:13px;color:var(--muted)}
-.src a{overflow-wrap:anywhere}
-.reality{background:var(--plan);color:#eaf2ff}
-.reality .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px;margin-top:20px}
-.card{border:1px solid rgba(207,224,255,.3);border-radius:10px;padding:16px;background:rgba(255,255,255,.05)}
-.card h3{font-size:18px;margin-bottom:6px}
-.card .verdict{display:inline-block;font:700 13px "Archivo Narrow",sans-serif;padding:3px 8px;border-radius:4px;background:#ff7b7b;color:#2a0006;margin-bottom:8px}
-.card .verdict.mid{background:var(--lit);color:#2b2000}
-.card p{color:#cfe0ff;font-size:15px}
-.card a{color:#ffe28a;font-size:13px}
-.flags{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.flags ol{margin:0;padding-left:1.3em;color:#eaf2ff}
-.flags li{margin-bottom:8px}
-.formula{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:18px;border:1.5px solid var(--rule);border-radius:10px;overflow:hidden}
-.formula div{padding:14px;border-right:1px solid var(--rule)}
-.formula div:last-child{border-right:0}
-.formula b{display:block;font-size:18px;color:var(--line)}
-.formula span{font-size:14px;color:var(--muted)}
-.bad{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.bad>div{padding:12px 14px;border-bottom:1px solid var(--rule);font-size:15px}
-.bad .b{background:color-mix(in srgb,var(--warn) 6%,var(--bg));text-decoration:line-through;text-decoration-color:var(--warn)}
-.bad .g{background:color-mix(in srgb,var(--ok) 6%,var(--bg))}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
-.log{list-style:none;padding:0;margin:14px 0 0;border-left:2px solid var(--line)}
-.log li{padding:0 0 14px 16px;position:relative}
-.log li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--line)}
-.log time{font:700 14px "Archivo Narrow",sans-serif;color:var(--line);white-space:nowrap}
-.msg{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--soft);display:none}
-.msg.show{display:block}
-footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
-@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "plan" "rooms"}}
-@media(max-width:720px){.cols,.vs,.flags,.split{grid-template-columns:minmax(0,1fr)}.formula{grid-template-columns:minmax(0,1fr)}.formula div{border-right:0;border-bottom:1px solid var(--rule)}.bad{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.glow{transition:opacity .6s}
+.btn:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.res-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.room{width:120px;height:104px;flex:none}
+.room .w{transform-origin:50% 100%;transform:scaleY(0);transition:transform .5s ease .1s}
+.room .d{opacity:0;transition:opacity .4s ease .5s}
+.room .l{opacity:0;transition:opacity .5s ease .9s}
+.room.lit .w{transform:scaleY(1)}.room.lit .d,.room.lit .l{opacity:1}
+.prompt{font:15px/1.5 ui-monospace,Menlo,monospace;min-height:170px;max-width:none;background:var(--soft);margin-top:16px}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px}
+.how li{display:flex;gap:6px;align-items:center}
+.how b{color:var(--ink)}
+.msg{font-weight:700;color:var(--ok);min-height:1.5em;margin-top:8px}
+details{border-top:1px solid var(--rule);padding:14px 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px;list-style-position:outside}
+summary small{font-weight:400;color:var(--muted);font-size:15px}
+details>div{padding-top:10px}
+.tools{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tools li{padding:10px 12px;border:1px solid var(--rule);border-radius:10px}
+.tools span{display:block;font-size:14px;color:var(--muted)}
+ol.tips{padding-left:1.3em;margin:0}
+ol.tips li{margin-bottom:10px}
+.ex{display:block;margin-top:4px;padding:8px 10px;border-left:3px solid var(--line);background:var(--soft);font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.sold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:22px}
+.sold>div{padding:14px 16px;font-size:16px}
+.sold .a{background:color-mix(in srgb,var(--warn) 7%,var(--bg))}
+.sold .b{background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.sold h3{font-size:16px;margin-bottom:4px}
+.sold .a h3{color:var(--warn)}.sold .b h3{color:var(--ok)}
+.src{font-size:13px;color:var(--muted);margin-top:12px}
+.real{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.rc{border:1px solid var(--rule);border-radius:12px;padding:14px}
+.rc .v{display:inline-block;font:700 13px "Archivo Narrow",sans-serif;padding:2px 8px;border-radius:4px;background:#ff7b7b;color:#2a0006;margin-bottom:6px}
+.rc .v.m{background:var(--lit);color:#2b2000}
+.rc p{margin:4px 0;font-size:15px;color:var(--muted)}
+.rc a{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips label{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:999px;cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips label:has(input:checked){border-color:var(--line);font-weight:700}
+.log{padding-left:1.1em;margin:0;font-size:15px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:720px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}.phone{width:150px;height:216px;margin:0 auto;border-radius:22px}.phone .sc{inset:10px}.tiles i{height:38px}.finger{left:92px;top:62px;width:20px;height:20px}.cbtn{height:32px;font-size:13px}.bub{font-size:10px}.sold{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.phone .sc,.finger,.cbtn span,.bub{animation:none!important;opacity:1}.phone .s2,.phone .s3{display:none}.room .w,.room .d,.room .l{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="hero band">
+<header class="hero band" id="top">
   <div class="wrap hero-grid">
-    <div class="intro">
-      <h1>Yapay zekayı bedava ve doğru kullan</h1>
-      <p class="lede">Ne istediğini seç. Birkaç soruyu cevapla, sana hazır isteği ve ücretsiz aracı verelim. Her adımı bitirdikçe planda kendi ofisin kurulur. Para ödeyerek öğretilenlerin çoğu burada bedava, işe yaramayanlar da açıkça yazıyor.</p>
-      <p class="meter">Ofisin: <b id="meterN">0</b> / 60 parça kuruldu</p>
+    <div>
+      <h1>Yapay zekaya ne yaptırmak istiyorsun?</h1>
+      <p>Seç, 3 soruyu cevapla, hazır isteği kopyala. Ücretsiz bir yapay zekaya yapıştır. Bu kadar.</p>
+      <ol class="steps3"><li><b>1</b>Seç</li><li><b>2</b>Kopyala</li><li><b>3</b>Yapıştır, gönder</li></ol>
     </div>
-    <div class="plan" id="plan" aria-label="Ofis planı: odalara dokunarak kategori seç"></div>
-    <ul class="rooms" id="roomList"></ul>
+    <div class="phone" aria-hidden="true">
+      <div class="sc s1"><div class="ln" style="width:70%"></div><div class="tiles"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="finger"></div></div>
+      <div class="sc s2"><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div><div class="cbtn">Kopyala<span>Kopyalandı</span></div></div>
+      <div class="sc s3"><div class="bub me">Sen bir İK uzmanısın. CV hazırlamama yardım et...</div><div class="bub ai">Tabii! Önce 5 soru sorayım: 1) Hangi pozisyon...</div></div>
+      <div class="cap" id="cap">Seç · Kopyala · Yapıştır</div>
+    </div>
   </div>
 </header>
 
-<section class="band">
-  <div class="wrap facts">
-    <div class="fact"><b>%37,6</b><span>Türkiye'de üretken yapay zeka kullananlar; bir yılda neredeyse ikiye katlandı. <a href="https://www.chip.com.tr/guncel/turkiye-yapay-zekaya-alisti-kullanim-bir-yilda-neredeyse-ikiye-katlandi_184345.html">TÜİK 2026</a></span></div>
-    <div class="fact"><b>%34</b><span>Kullanıcıların en büyük zorluğu: isteği yapay zekanın anlayacağı şekilde ifade etmek. <a href="https://www.rev.com/blog/ai-results">Rev anketi</a></span></div>
-    <div class="fact"><b>0 TL</b><span>Bu sitedeki her şey. Satış, sponsorlu link ve reklam yok. Kaynaklar her bölümün altında.</span></div>
-  </div>
-</section>
+<div class="bar"><button type="button" data-go="top"><svg viewBox="-240 -140 480 420" aria-hidden="true"><polygon points="0,0 208,120 0,240 -208,120" fill="rgba(255,194,26,.35)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 208,120 208,24 0,-96" fill="rgba(207,224,255,.25)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 -208,120 -208,24 0,-96" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="16"/><circle cx="0" cy="-12" r="34" fill="#ffc21a"/></svg>Açık Ofis</button></div>
 
-<section class="band" id="oda" style="padding-top:0">
+<main class="band">
   <div class="wrap">
-    <div class="detail-head">
-      <div>
-        <h2 id="dTitle">Oda</h2>
-        <p id="dSub"></p>
-      </div>
-      <button class="btn ghost" id="resetRoom" type="button">Bu odayı sıfırla</button>
-    </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="pane" id="pane"></div>
-    <div class="vs" id="vs"></div>
-    <div class="truth" id="truth"></div>
-    <p class="src" id="src"></p>
-  </div>
-</section>
 
-<section class="band reality" id="gercek">
-  <div class="wrap">
-    <h2>Gerçek kontrolü: para kazandıran yöntem diye satılanlar</h2>
-    <p class="lede">Bu yöntemleri anlatan kursların çoğu parasını yöntemin kendisinden değil, kurs satışından kazanıyor. Durumları kaynaklarıyla birlikte burada.</p>
-    <div class="grid" id="realityGrid"></div>
-    <div class="flags">
-      <div>
-        <h3>Bir kurs almadan önce 6 soru</h3>
-        <ol id="flagList"></ol>
-      </div>
-      <div>
-        <h3>Şikayetlerde en sık görülenler</h3>
-        <p style="color:#cfe0ff">Şikayetvar'daki yapay zeka kursu ve uygulaması şikayetlerinde üç konu öne çıkıyor: tek seferlik gibi görünen ama tekrar çekilen ödemeler, vaat edilen içeriğin gelmemesi ve iade taleplerine cevap verilmemesi. Bir kullanıcı, "yapay zeka ile kanallar ayda 3.000-5.000 dolar kazanır" vaadiyle kanal satın aldığını yazıyor.</p>
-        <p style="color:#cfe0ff">Kurs adı vermiyoruz. Amacımız kimseyi teşhir etmek değil, kalıbı tanıtmak.</p>
-        <label class="did" style="color:#eaf2ff"><input type="checkbox" id="realityDone"> Okudum, kalıbı tanıyorum</label>
-      </div>
-    </div>
-  </div>
-</section>
+    <section class="view on" id="vHome">
+      <div class="grid" id="grid"></div>
 
-<section class="band" id="formul">
-  <div class="wrap">
-    <h2>Her yapay zekada çalışan 5 parçalı istek formülü</h2>
-    <p class="note">Ücretli "prompt mühendisliği" eğitimlerinin temeli bu. Sihirbaz da aynı formülle yazıyor.</p>
-    <div class="formula">
-      <div><b>1. Rol</b><span>"Sen deneyimli bir İK uzmanısın"</span></div>
-      <div><b>2. Görev</b><span>Ne istediğini tek cümleyle söyle</span></div>
-      <div><b>3. Bağlam</b><span>Kim için, neden, elindeki bilgiler</span></div>
-      <div><b>4. Kurallar ve biçim</b><span>Uzunluk, ton, tablo mu liste mi, ne yapmasın</span></div>
-      <div><b>5. Önce soru sor</b><span>"Başlamadan bana en fazla 5 soru sor"</span></div>
-    </div>
-    <div class="bad">
-      <div class="b">Bana CV yaz</div>
-      <div class="g">Sen bir İK uzmanısın. Muhasebe asistanı ilanına başvuracağım, 2 yıl deneyimim var. Uydurma bilgi ekleme. Başlamadan bana 5 soru sor, sonra tek sayfalık CV yaz.</div>
-      <div class="b">Instagram için fikir ver</div>
-      <div class="g">Kadıköy'deki kahve dükkânım için 30 günlük Reels planı yap. Kitlem 20-35 yaş öğrenciler ve çalışanlar. Her gün için ilk 2 saniyelik kanca cümlesi ve açıklama yaz. Tablo olarak ver.</div>
-      <div class="b">Bunu düzelt</div>
-      <div class="g">Aşağıdaki metnimin anlamını değiştirmeden yazım ve akış hatalarını düzelt. Sonra neyi neden değiştirdiğini madde madde yaz.</div>
-    </div>
-  </div>
-</section>
+      <h2 style="margin-top:48px">Kurs almadan önce bak</h2>
+      <p style="color:var(--muted);margin:8px 0 0">"Yapay zeka ile para kazan" diye satılanların durumu, kaynaklarıyla.</p>
+      <div class="real" id="real"></div>
 
-<section class="band" id="iletisim" style="background:var(--soft)">
-  <div class="wrap split">
-    <div>
-      <h2>Araştırma sürüyor: isteğini, şikayetini yaz</h2>
-      <p>Yeni kategori isteği, işe yaramayan bir bilgi, değişen bir ücretsiz limit ya da karşına çıkan bir kurs vaadi. Her mesaj okunur; doğrulanınca siteye eklenir ve aşağıdaki günlüğe yazılır.</p>
-      <form id="fb" novalidate>
-        <div class="field">
-          <label>Ne hakkında?</label>
-          <div class="chips" id="fbType"></div>
+      <div style="margin-top:36px">
+        <details>
+          <summary>Kendi isteğini yazmak için 5 parçalı formül</summary>
+          <div><ol class="tips">
+            <li><b>Rol:</b> "Sen deneyimli bir İK uzmanısın"</li>
+            <li><b>Görev:</b> ne istediğini tek cümleyle söyle</li>
+            <li><b>Bağlam:</b> kim için, neden, elindeki bilgiler</li>
+            <li><b>Kurallar:</b> uzunluk, ton, ne yapmasın</li>
+            <li><b>Önce soru sor:</b> "Başlamadan bana en fazla 5 soru sor"</li>
+          </ol></div>
+        </details>
+        <details>
+          <summary>Kurs almadan önce 6 soru</summary>
+          <div><ol class="tips" id="flags"></ol></div>
+        </details>
+        <details>
+          <summary>Bir şey eksik mi, yanlış mı? Yaz <small>(istek, şikayet, yeni konu)</small></summary>
+          <div>
+            <form id="fb" novalidate>
+              <div class="chips" id="fbType"></div>
+              <label for="fbMsg" style="display:block;font-weight:700;margin-bottom:6px">Mesajın</label>
+              <textarea id="fbMsg" placeholder="Örnek: Müzik için Suno limiti değişmiş."></textarea>
+              <label for="fbContact" style="display:block;font-weight:700;margin:10px 0 6px">İletişim (isteğe bağlı)</label>
+              <input type="text" id="fbContact" placeholder="Instagram kullanıcı adın">
+              <div class="row"><button class="btn" type="submit">Gönder</button></div>
+              <p class="msg" id="fbOut" role="status"></p>
+            </form>
+          </div>
+        </details>
+        <details>
+          <summary>Araştırma günlüğü <small>(ne zaman neyi kontrol ettik)</small></summary>
+          <div><ul class="log" id="log"></ul></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="view" id="vAsk">
+      <button class="back" type="button" data-go="home">← Geri</button>
+      <div class="dots" id="dots"></div>
+      <div class="q" id="q"></div>
+    </section>
+
+    <section class="view" id="vRes">
+      <button class="back" type="button" data-go="home">← Başka bir şey yap</button>
+      <div class="res-head">
+        <svg class="room" id="room" viewBox="-240 -140 480 420" aria-hidden="true">
+          <polygon points="0,0 208,120 0,240 -208,120" fill="rgba(11,79,138,.12)" stroke="var(--line)" stroke-width="6" stroke-dasharray="14 10"/>
+          <g class="w"><polygon points="0,0 208,120 208,24 0,-96" fill="rgba(11,79,138,.22)" stroke="var(--line)" stroke-width="6"/><polygon points="0,0 -208,120 -208,24 0,-96" fill="rgba(11,79,138,.12)" stroke="var(--line)" stroke-width="6"/></g>
+          <g class="d"><polygon points="-36,105 36,147 36,120 -36,78" fill="#7aa6e0"/><polygon points="78,123 36,147 36,120 78,96" fill="#5b88c6"/><polygon points="5,54 78,96 36,120 -36,78" fill="#dbe8ff"/><ellipse cx="-34" cy="115" rx="15" ry="22" fill="#9cc2ff"/><circle cx="-34" cy="82" r="12" fill="#cfe0ff"/></g>
+          <g class="l"><polygon points="0,0 208,120 0,240 -208,120" fill="rgba(255,194,26,.35)"/><circle cx="0" cy="-12" r="40" fill="rgba(255,194,26,.3)"/><circle cx="0" cy="-12" r="20" fill="#ffc21a"/></g>
+        </svg>
+        <div>
+          <h2 id="rTitle">İsteğin hazır</h2>
+          <p style="color:var(--muted);margin:6px 0 0" id="rSub">Kopyala, sonra yapıştır ve gönder.</p>
         </div>
-        <div class="field">
-          <label for="fbMsg">Mesajın</label>
-          <textarea id="fbMsg" placeholder="Örnek: Video kategorisindeki Kling limiti değişmiş, artık günde 50 kredi veriyor."></textarea>
-        </div>
-        <div class="field">
-          <label for="fbContact">İletişim <small>(isteğe bağlı, cevap istiyorsan)</small></label>
-          <input type="text" id="fbContact" placeholder="Instagram kullanıcı adın veya e-posta">
-        </div>
-        <button class="btn" type="submit">Gönder</button>
-        <div class="msg" id="fbMsgOut" role="status"></div>
-      </form>
-    </div>
-    <div>
-      <h2>Araştırma günlüğü</h2>
-      <p class="note">Ne zaman neyi kontrol ettik, neyi değiştirdik. Fiyatlar ve ücretsiz limitler sık değişir; her bilginin yanında tarihi var.</p>
-      <ul class="log" id="log"></ul>
-    </div>
+      </div>
+      <textarea class="prompt" id="prompt" aria-label="Hazır istek; değiştirebilirsin"></textarea>
+      <div class="row">
+        <a class="btn big" id="go" href="#" target="_blank" rel="noopener">Kopyala ve aç</a>
+        <button class="btn ghost" type="button" id="copyOnly">Sadece kopyala</button>
+      </div>
+      <p class="msg" id="copyMsg" role="status"></p>
+      <ul class="how"><li><b>1.</b> Açılan sayfada yazı kutusuna dokun</li><li><b>2.</b> Basılı tut, Yapıştır</li><li><b>3.</b> Gönder; sorularına cevap ver</li></ul>
+
+      <div class="sold" id="sold"></div>
+
+      <div style="margin-top:22px">
+        <details><summary>Başka ücretsiz seçenekler <small>(limitleriyle)</small></summary><div><ul class="tools" id="tools"></ul></div></details>
+        <details><summary>Sonucu daha iyi yapmak için</summary><div id="tips"></div></details>
+        <details><summary>Dikkat edilecekler</summary><div><ul id="warn" style="margin:0;padding-left:1.2em"></ul><p class="src" id="src"></p></div></details>
+      </div>
+    </section>
+
   </div>
-</section>
+</main>
 
 <footer class="band">
   <div class="wrap">
-    <p>Açık Ofis bağımsız bir rehberdir. Hiçbir araç veya kurs bize para ödemez. Ücretsiz limitler ve fiyatlar en son Kasım 2026'da kontrol edildi; kullanmadan önce aracın kendi sayfasından teyit et. Yapay zeka emin bir dille yanlış bilgi verebilir: sağlık, hukuk ve para kararlarında bir uzmana danış.</p>
+    <p>Açık Ofis bağımsızdır: satış, reklam ve sponsorlu link yok. Limitler ve fiyatlar Kasım 2026'da kontrol edildi, değişebilir. Yapay zeka emin bir dille yanlış bilgi verebilir; sağlık, hukuk ve para kararlarında bir uzmana danış. Cevapların sadece senin tarayıcında kalır.</p>
   </div>
 </footer>
 
 <script>
 {
-const CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
-  table: "geri_bildirim"
-};
-
+const CONFIG = {supabaseUrl: "", supabaseAnonKey: "", table: "geri_bildirim"};
 const STEPS = ["Toparla", "Sor", "Geliştir", "Dağıt", "Pazarla"];
 const D = "Kas 2026";
-
 const S = {
   firstpage: {t: "First Page Sage, kişisel yapay zeka içerik istatistikleri 2026", u: "https://firstpagesage.com/seo-blog/ai-content-creation-statistics-report/"},
   openai: {t: "OpenAI: İnsanlar ChatGPT'yi nasıl kullanıyor", u: "https://openai.com/index/how-people-are-using-chatgpt/"},
@@ -751,226 +730,170 @@ const LOG = [
 
 const FBTYPES = ["İstek", "Şikayet", "Yeni kategori", "Yanlış bilgi", "Kurs vaadi bildir"];
 
+
+const IC = {
+  cv: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 9h3"/>',
+  yazi: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  ogren: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
+  foto: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/>',
+  asistan: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  insta: '<path d="M4 18l5-5 4 3 7-8"/><path d="M15 8h5v5"/>',
+  youtube: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10.5 8v4l3.5-2z"/>',
+  muzik: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  esnaf: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-5h6v5"/>'
+};
+const MAIN = {
+  cv: {t: "ChatGPT", u: "https://chatgpt.com/"},
+  yazi: {t: "ChatGPT", u: "https://chatgpt.com/"},
+  ogren: {t: "Gemini", u: "https://gemini.google.com/"},
+  foto: {t: "Gemini", u: "https://gemini.google.com/"},
+  asistan: {t: "ChatGPT", u: "https://chatgpt.com/"},
+  video: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sahne isteklerini Google Flow'a (labs.google/fx/tools/flow) yapıştır."},
+  insta: {t: "ChatGPT", u: "https://chatgpt.com/"},
+  youtube: {t: "ChatGPT", u: "https://chatgpt.com/"},
+  muzik: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sözleri ve stil satırını Suno'ya (suno.com) yapıştır."},
+  esnaf: {t: "ChatGPT", u: "https://chatgpt.com/", logo: {t: "Ideogram", u: "https://ideogram.ai/"}}
+};
+const ASK = {cv: ["poz", "den", "elde"], yazi: ["tur", "mesaj", "ton"], ogren: ["konu", "sev", "amac"], foto: ["tur", "ad"], asistan: ["konu", "detay"], video: ["tur", "konu", "sure"], insta: ["tip", "konu", "kitle"], youtube: ["konu", "format", "tur"], muzik: ["ne", "tur", "konu"], esnaf: ["ne", "isletme", "yer"]};
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const $ = id => document.getElementById(id);
-
-const KEY = "acikofis-v1";
-let store = {p: {}, a: {}, reality: false, fb: false};
-try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
+const KEY = "acikofis-v2";
+let store = {done: {}};
+try { const r = localStorage.getItem(KEY); if (r) store = Object.assign(store, JSON.parse(r)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
-const ROOMS = CATS.map(c => ({id: c.id, n: c.n, ad: c.ad})).concat([{id: "gercek", n: "!", ad: "Gerçek kontrolü"}, {id: "iletisim", n: "?", ad: "Posta kutusu"}]);
-const prog = id => {
-  if (id === "gercek") return store.reality ? 5 : 0;
-  if (id === "iletisim") return store.fb ? 5 : 0;
-  return (store.p[id] || []).length;
-};
+let cur = null, qi = 0, ans = {};
+const cat = () => CATS.find(c => c.id === cur);
+const qs = () => { const c = cat(); return ASK[c.id].map(k => c.sorular.find(q => q.k === k)).filter(Boolean); };
 
-let cur = CATS[0].id;
-let tab = 0;
-
-const C = 22, K = 0.866;
-const iso = (x, y, z) => [((x - y) * C * K).toFixed(1), ((x + y) * C * 0.5 - (z || 0) * C).toFixed(1)];
-const pts = arr => arr.map(p => iso(p[0], p[1], p[2]).join(",")).join(" ");
-
-function drawPlan() {
-  const cols = 4, size = 4, H = 1.4;
-  let out = "";
-  const order = ROOMS.map((r, i) => ({r, i, c: i % cols, w: Math.floor(i / cols)})).sort((a, b) => (a.c + a.w) - (b.c + b.w));
-  for (const o of order) {
-    const x0 = o.c * size, y0 = o.w * size, st = prog(o.r.id), sel = o.r.id === cur;
-    const a = .2, b = size - .2;
-    let g = "";
-    const floor = pts([[x0 + a, y0 + a], [x0 + b, y0 + a], [x0 + b, y0 + b], [x0 + a, y0 + b]]);
-    g += `<polygon class="fl" points="${floor}" fill="${st >= 5 ? "rgba(255,194,26,.28)" : st >= 1 ? "rgba(207,224,255,.13)" : "none"}" stroke="#9cc2ff" stroke-width="1.2" ${st === 0 ? 'stroke-dasharray="4 4"' : ""}/>`;
-    if (st >= 2) {
-      g += `<polygon points="${pts([[x0 + a, y0 + a, 0], [x0 + b, y0 + a, 0], [x0 + b, y0 + a, H], [x0 + a, y0 + a, H]])}" fill="rgba(207,224,255,.22)" stroke="#cfe0ff" stroke-width="1"/>`;
-      g += `<polygon points="${pts([[x0 + a, y0 + a, 0], [x0 + a, y0 + b, 0], [x0 + a, y0 + b, H], [x0 + a, y0 + a, H]])}" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="1"/>`;
-    }
-    if (st >= 3) {
-      const dx = x0 + 1.4, dy = y0 + 1.3, dw = 1.4, dd = .8, dh = .45;
-      g += `<polygon points="${pts([[dx, dy + dd, 0], [dx + dw, dy + dd, 0], [dx + dw, dy + dd, dh], [dx, dy + dd, dh]])}" fill="#7aa6e0"/>`;
-      g += `<polygon points="${pts([[dx + dw, dy, 0], [dx + dw, dy + dd, 0], [dx + dw, dy + dd, dh], [dx + dw, dy, dh]])}" fill="#5b88c6"/>`;
-      g += `<polygon points="${pts([[dx, dy, dh], [dx + dw, dy, dh], [dx + dw, dy + dd, dh], [dx, dy + dd, dh]])}" fill="#dbe8ff"/>`;
-      const sc = iso(dx + .7, dy + .35, dh + .35);
-      g += `<rect x="${sc[0] - 7}" y="${sc[1] - 6}" width="14" height="10" rx="1.5" fill="${st >= 5 ? "#ffc21a" : "#2b4f80"}"/>`;
-    }
-    if (st >= 4) {
-      const hp = iso(x0 + 2.1, y0 + 2.75, 1.05), bp = iso(x0 + 2.1, y0 + 2.75, .5);
-      g += `<ellipse cx="${bp[0]}" cy="${bp[1]}" rx="7" ry="10" fill="#cfe0ff"/><circle cx="${hp[0]}" cy="${hp[1]}" r="5.5" fill="#ffffff"/>`;
-    }
-    if (st >= 5) {
-      const lp = iso(x0 + 2, y0 + 2, H + .6);
-      g += `<circle class="glow" cx="${lp[0]}" cy="${lp[1]}" r="16" fill="rgba(255,194,26,.25)"/><circle cx="${lp[0]}" cy="${lp[1]}" r="5" fill="#ffc21a"/>`;
-    }
-    const lb = iso(x0 + 3.1, y0 + 3.1, 0);
-    g += `<circle cx="${lb[0]}" cy="${lb[1]}" r="16" fill="${st >= 5 ? "#ffc21a" : "#0b2747"}" stroke="${sel ? "#ffc21a" : "#9cc2ff"}" stroke-width="${sel ? 2.5 : 1.2}"/>`;
-    g += `<text x="${lb[0]}" y="${+lb[1] + 7}" text-anchor="middle" font-family="Archivo Narrow, sans-serif" font-weight="700" font-size="19" fill="${st >= 5 ? "#0b2747" : "#ffffff"}">${esc(o.r.n)}</text>`;
-    out += `<g class="room${sel ? " sel" : ""}" data-id="${esc(o.r.id)}" tabindex="0" role="button" aria-label="${esc(o.r.ad)}, ${st} / 5">${g}</g>`;
-  }
-  const minX = -12 * C * K - 10, maxX = 16 * C * K + 10, minY = -H * C - 30, maxY = 28 * C * .5 + 12;
-  $("plan").innerHTML = `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ofis planı">${out}</svg>`;
-  let total = 0;
-  ROOMS.forEach(r => total += prog(r.id));
-  $("meterN").textContent = total;
+function show(v) {
+  ["vHome", "vAsk", "vRes"].forEach(id => $(id).classList.toggle("on", id === v));
+  document.body.classList.toggle("flow", v !== "vHome");
+  window.scrollTo({top: 0});
 }
 
-function drawRoomList() {
-  $("roomList").innerHTML = ROOMS.map(r => {
-    const st = prog(r.id);
-    return `<li class="${st >= 5 ? "done" : ""}"><button type="button" data-id="${esc(r.id)}" ${r.id === cur ? 'aria-current="true"' : ""}><span class="n">${esc(r.n)}</span><span>${esc(r.ad)}</span></button></li>`;
-  }).join("");
+function home() {
+  $("grid").innerHTML = CATS.map(c => `<button class="card${store.done[c.id] ? " done" : ""}" type="button" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[c.id]}</svg><b>${esc(c.ad)}</b><small>${esc(c.oda === "" ? "" : short(c))}</small></button>`).join("");
+  cur = null;
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  show("vHome");
+}
+function short(c) {
+  return {cv: "CV, ön yazı, mülakat provası", yazi: "E-posta, dilekçe, şikayet, düzeltme", ogren: "Ders, ödev anlatımı, İngilizce", foto: "Figür, karikatür, profil fotoğrafı", asistan: "Bütçe, tatil planı, alışveriş", video: "Reels, ürün tanıtımı, animasyon", insta: "30 günlük içerik planı", youtube: "Fikir, başlık, senaryo", muzik: "Hediye şarkı, jingle", esnaf: "Logo, Google Haritalar, kampanya"}[c.id];
 }
 
-function mark(id, step, on) {
-  const arr = new Set(store.p[id] || []);
-  if (on) arr.add(step); else arr.delete(step);
-  store.p[id] = [...arr];
-  save();
-  drawPlan(); drawRoomList(); drawTabs();
+function start(id) {
+  cur = id; qi = 0; ans = {};
+  history.replaceState(null, "", "#" + id);
+  ask(); show("vAsk");
 }
 
-function cat() { return CATS.find(c => c.id === cur); }
-function ans() { return store.a[cur] || (store.a[cur] = {}); }
-
-function drawTabs() {
-  const done = new Set(store.p[cur] || []);
-  $("tabs").innerHTML = STEPS.map((s, i) => `<button type="button" role="tab" id="tab${i}" aria-selected="${i === tab}" class="${done.has(i) ? "on" : ""}" data-t="${i}"><span class="ck"></span>${i + 1}. ${s}</button>`).join("");
-}
-
-function fieldHtml(q, a) {
-  const v = a[q.k] || "";
-  if (q.t === "secim") return `<div class="field"><label>${esc(q.s)}</label><div class="chips">${q.o.map((o, j) => `<label><input type="radio" name="q_${q.k}" id="q_${q.k}_${j}" value="${esc(o)}" ${v === o ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div></div>`;
-  if (q.t === "uzun") return `<div class="field"><label for="q_${q.k}">${esc(q.s)}</label><textarea id="q_${q.k}" data-k="${q.k}" placeholder="${esc(q.ph || "")}">${esc(v)}</textarea></div>`;
-  return `<div class="field"><label for="q_${q.k}">${esc(q.s)}</label><input type="text" id="q_${q.k}" data-k="${q.k}" value="${esc(v)}" placeholder="${esc(q.ph || "")}"></div>`;
-}
-
-function stepList(items) {
-  let h = "<ol class='steps'>";
-  for (let i = 0; i < items.length; i += 2) {
-    if (!items[i]) continue;
-    h += `<li>${esc(items[i])}${items[i + 1] ? `<span class="ex">${esc(items[i + 1])}</span>` : ""}</li>`;
-  }
-  return h + "</ol>";
-}
-
-function drawPane() {
-  const c = cat(), a = ans(), done = new Set(store.p[cur] || []);
-  let h = "";
-  if (tab === 0) {
-    h = `<p class="note">Kafandakini birkaç soruyla toparla. Cevaplar sadece senin tarayıcında kalır.</p>
-      <form id="wiz">${c.sorular.map(q => fieldHtml(q, a)).join("")}
-      <div class="row"><button class="btn" type="submit">İsteğimi hazırla</button></div></form>`;
-  } else if (tab === 1) {
-    h = `<div class="cols"><div>
-      <label for="promptOut" style="font-weight:700;display:block;margin-bottom:6px">Hazır isteğin <small class="note">(üzerinde değişiklik yapabilirsin)</small></label>
-      <textarea id="promptOut" class="prompt">${esc(c.sablon(a))}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="copyBtn">Kopyala</button><span class="note" id="copyMsg" role="status"></span></div>
-      </div><div><h3 style="margin-bottom:10px">Nereye yapıştıracaksın?</h3>
-      <ul class="tools">${c.araclar.map(t => `<li><b>${esc(t.ad)}</b><span>${esc(t.not)}</span></li>`).join("")}</ul>
-      <p class="note" style="margin-top:10px">Limitler ${D} itibarıyla. Değiştiyse aşağıdan bildir.</p></div></div>`;
+function ask() {
+  const list = qs(), q = list[qi];
+  $("dots").innerHTML = list.map((_, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join("");
+  let h = `<h2>${esc(q.s)}</h2>`;
+  if (q.t === "secim") {
+    h += `<div class="opts">${q.o.map(o => `<button class="opt${ans[q.k] === o ? " sel" : ""}" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
-    const name = STEPS[tab];
-    h = stepList(c.adim[name] || []) + `<label class="did"><input type="checkbox" id="didStep" ${done.has(tab) ? "checked" : ""}> Bu adımı yaptım</label>`;
+    h += q.t === "uzun" ? `<textarea id="qin" placeholder="${esc(q.ph || "")}">${esc(ans[q.k] || "")}</textarea>` : `<input type="text" id="qin" value="${esc(ans[q.k] || "")}" placeholder="${esc(q.ph || "")}">`;
+    h += `<div class="row"><button class="btn" type="button" id="next">Devam</button><button class="btn ghost" type="button" id="skip">Atla</button></div>`;
   }
-  $("pane").innerHTML = h;
-  $("pane").setAttribute("role", "tabpanel");
-  $("pane").setAttribute("aria-labelledby", "tab" + tab);
+  $("q").innerHTML = h;
+  const inp = $("qin");
+  if (inp) { inp.focus(); inp.addEventListener("keydown", e => { if (e.key === "Enter" && q.t !== "uzun") { e.preventDefault(); next(inp.value); } }); }
+}
+function next(v) {
+  const q = qs()[qi];
+  if (v !== undefined && v !== null) ans[q.k] = String(v).trim();
+  if (qi < qs().length - 1) { qi++; ask(); } else result();
 }
 
-function drawDetail() {
+function tipsHtml(c) {
+  let h = "";
+  ["Geliştir", "Dağıt", "Pazarla"].forEach(name => {
+    const it = c.adim[name] || [];
+    let li = "";
+    for (let i = 0; i < it.length; i += 2) if (it[i]) li += `<li>${esc(it[i])}${it[i + 1] ? `<span class="ex">${esc(it[i + 1])}</span>` : ""}</li>`;
+    if (li) h += `<h3 style="margin:8px 0">${esc(name === "Geliştir" ? "Sonucu iyileştir" : name === "Dağıt" ? "Nerede kullan" : "Duyur")}</h3><ol class="tips">${li}</ol>`;
+  });
+  return h;
+}
+
+function result() {
   const c = cat();
-  $("dTitle").textContent = c.n + ". " + c.ad;
-  $("dSub").textContent = c.kisa;
-  $("vs").innerHTML = `<div class="sold"><h3>Bunu satıyorlar</h3><p>${esc(c.satilan)}</p></div><div class="free"><h3>Bedava yolu</h3><p>${esc(c.bedava)}</p></div>`;
-  $("truth").innerHTML = `<h3>Dikkat</h3><ul>${c.gercek.map(g => `<li>${esc(g)}</li>`).join("")}</ul>`;
+  let tool = MAIN[c.id];
+  if (c.id === "esnaf" && ans.ne === "Logo") tool = tool.logo;
+  $("rTitle").textContent = c.ad + ": isteğin hazır";
+  $("rSub").textContent = "Kopyala, " + tool.t + " açılınca yapıştır ve gönder." + (tool.sonra ? " " + tool.sonra : "");
+  $("prompt").value = c.sablon(ans);
+  $("go").href = tool.u;
+  $("go").textContent = "Kopyala ve " + tool.t + "'yi aç";
+  $("copyMsg").textContent = "";
+  $("room").classList.toggle("lit", !!store.done[c.id]);
+  $("sold").innerHTML = `<div class="a"><h3>Bunu parayla satıyorlar</h3>${esc(c.satilan)}</div><div class="b"><h3>Bedava yolu</h3>${esc(c.bedava)}</div>`;
+  $("tools").innerHTML = c.araclar.map(t => `<li><b>${esc(t.ad)}</b><span>${esc(t.not)}</span></li>`).join("");
+  $("tips").innerHTML = tipsHtml(c);
+  $("warn").innerHTML = c.gercek.map(g => `<li>${esc(g)}</li>`).join("");
   const srcs = c.kaynak.map(k => S[k]).filter(Boolean);
-  $("src").innerHTML = srcs.length ? "Kaynaklar (" + D + "): " + srcs.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(" · ") : "Bu bölümdeki fiyatlar pazar yeri ilanlarından derlendi; kurs adı vermemek için bağlantı paylaşmıyoruz.";
-  drawTabs(); drawPane();
+  $("src").innerHTML = srcs.length ? "Kaynaklar (" + D + "): " + srcs.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(" · ") : "";
+  show("vRes");
 }
 
-function select(id, scroll) {
-  if (id === "gercek" || id === "iletisim") {
-    $(id).scrollIntoView({behavior: "smooth"});
-    return;
-  }
-  cur = id; tab = 0;
-  drawPlan(); drawRoomList(); drawDetail();
-  if (scroll) $("oda").scrollIntoView({behavior: "smooth"});
-  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
-}
-
-$("plan").addEventListener("click", e => { const g = e.target.closest(".room"); if (g) select(g.dataset.id, true); });
-$("plan").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const g = e.target.closest(".room"); if (g) { e.preventDefault(); select(g.dataset.id, true); } } });
-$("roomList").addEventListener("click", e => { const b = e.target.closest("button"); if (b) select(b.dataset.id, true); });
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tab = +b.dataset.t; drawTabs(); drawPane(); } });
-$("tabs").addEventListener("keydown", e => {
-  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  tab = (tab + (e.key === "ArrowRight" ? 1 : 4)) % 5; drawTabs(); drawPane(); $("tab" + tab).focus();
-});
-
-$("pane").addEventListener("input", e => {
-  const el = e.target;
-  if (el.dataset && el.dataset.k) { ans()[el.dataset.k] = el.value; save(); }
-  if (el.type === "radio") { ans()[el.name.slice(2)] = el.value; save(); }
-});
-$("pane").addEventListener("change", e => {
-  if (e.target.type === "radio") { ans()[e.target.name.slice(2)] = e.target.value; save(); }
-  if (e.target.id === "didStep") mark(cur, tab, e.target.checked);
-});
-$("pane").addEventListener("submit", e => {
-  e.preventDefault();
-  mark(cur, 0, true);
-  tab = 1; drawTabs(); drawPane();
-  $("pane").scrollIntoView({behavior: "smooth", block: "start"});
-});
-$("pane").addEventListener("click", async e => {
-  if (e.target.id !== "copyBtn") return;
-  const ta = $("promptOut");
+async function copy() {
+  const ta = $("prompt");
   let ok = false;
-  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (err) {
-    try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) {
+    try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch (e2) {}
   }
-  $("copyMsg").textContent = ok ? "Kopyalandı. Şimdi aşağıdaki araçlardan birine yapıştır." : "Kopyalanamadı; metni seçip elle kopyala.";
-  if (ok) mark(cur, 1, true);
+  $("copyMsg").textContent = ok ? "Kopyalandı. Şimdi yapıştır ve gönder." : "Kopyalanamadı: metne dokunup hepsini seç ve kopyala.";
+  if (ok) { store.done[cur] = 1; save(); $("room").classList.add("lit"); }
+  return ok;
+}
+
+$("grid").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) start(b.dataset.id); });
+$("q").addEventListener("click", e => {
+  const o = e.target.closest(".opt");
+  if (o) { o.classList.add("sel"); setTimeout(() => next(o.dataset.v), 160); return; }
+  if (e.target.id === "next") next($("qin").value);
+  if (e.target.id === "skip") next("");
 });
+document.querySelectorAll("[data-go=home]").forEach(b => b.addEventListener("click", () => {
+  if ($("vAsk").classList.contains("on") && qi > 0) { qi--; ask(); return; }
+  home();
+}));
+$("go").addEventListener("click", () => { copy(); });
+document.querySelector("[data-go=top]").addEventListener("click", home);
+$("copyOnly").addEventListener("click", copy);
 
-$("resetRoom").addEventListener("click", () => { store.p[cur] = []; store.a[cur] = {}; save(); tab = 0; drawPlan(); drawRoomList(); drawDetail(); });
-
-$("realityGrid").innerHTML = REALITY.map(r => `<div class="card"><span class="verdict${r.mid ? " mid" : ""}">${esc(r.v)}</span><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s.map(k => S[k] ? `<a href="${esc(S[k].u)}" target="_blank" rel="noopener">${esc(S[k].t)}</a>` : "").join("<br>")}</div>`).join("");
-$("flagList").innerHTML = FLAGS.map(f => `<li>${esc(f)}</li>`).join("");
-$("realityDone").checked = !!store.reality;
-$("realityDone").addEventListener("change", e => { store.reality = e.target.checked; save(); drawPlan(); drawRoomList(); });
-
-$("log").innerHTML = LOG.map(l => `<li><time>${esc(l.d)}</time><br>${esc(l.t)}</li>`).join("");
-$("fbType").innerHTML = FBTYPES.map((t, i) => `<label><input type="radio" name="fbt" id="fbt${i}" value="${esc(t)}" ${i === 0 ? "checked" : ""}><span>${esc(t)}</span></label>`).join("");
-
+$("real").innerHTML = REALITY.map(r => `<div class="rc"><span class="v${r.mid ? " m" : ""}">${esc(r.v)}</span><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s.map(k => S[k] ? `<a href="${esc(S[k].u)}" target="_blank" rel="noopener">${esc(S[k].t)}</a>` : "").join("<br>")}</div>`).join("");
+$("flags").innerHTML = FLAGS.map(f => `<li>${esc(f)}</li>`).join("");
+$("log").innerHTML = LOG.map(l => `<li><b>${esc(l.d)}:</b> ${esc(l.t)}</li>`).join("");
+$("fbType").innerHTML = FBTYPES.map((t, i) => `<label><input type="radio" name="fbt" value="${esc(t)}" ${i === 0 ? "checked" : ""}><span>${esc(t)}</span></label>`).join("");
 $("fb").addEventListener("submit", async e => {
   e.preventDefault();
-  const out = $("fbMsgOut");
-  const msg = $("fbMsg").value.trim();
+  const out = $("fbOut"), msg = $("fbMsg").value.trim(), contact = $("fbContact").value.trim();
   const type = (document.querySelector("input[name=fbt]:checked") || {}).value || "İstek";
-  const contact = $("fbContact").value.trim();
-  out.classList.add("show");
   if (msg.length < 5) { out.textContent = "Mesajını biraz daha açar mısın?"; return; }
-  const row = {tur: type, mesaj: msg.slice(0, 4000), iletisim: contact.slice(0, 200), kategori: cur};
   if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
     try {
-      const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/" + CONFIG.table, {method: "POST", headers: {"apikey": CONFIG.supabaseAnonKey, "Authorization": "Bearer " + CONFIG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=minimal"}, body: JSON.stringify(row)});
-      if (r.ok) { out.textContent = "Aldık, teşekkürler. Doğrulandığında günlükte göreceksin."; $("fbMsg").value = ""; store.fb = true; save(); drawPlan(); drawRoomList(); return; }
+      const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/" + CONFIG.table, {method: "POST", headers: {"apikey": CONFIG.supabaseAnonKey, "Authorization": "Bearer " + CONFIG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=minimal"}, body: JSON.stringify({tur: type, mesaj: msg.slice(0, 4000), iletisim: contact.slice(0, 200), kategori: cur || ""})});
+      if (r.ok) { out.textContent = "Aldık, teşekkürler."; $("fbMsg").value = ""; return; }
     } catch (err) {}
   }
-  const text = `[Açık Ofis] ${type}\n${msg}${contact ? "\nİletişim: " + contact : ""}`;
   let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {}
-  out.textContent = ok ? "Mesajın kopyalandı. Bu sitenin paylaşıldığı Instagram hesabına DM olarak yapıştırıp gönder; oradan okuyoruz." : "Mesajı kopyalayıp bu sitenin paylaşıldığı Instagram hesabına DM olarak gönder.";
-  if (ok) { store.fb = true; save(); drawPlan(); drawRoomList(); }
+  try { await navigator.clipboard.writeText(`[Açık Ofis] ${type}\n${msg}${contact ? "\nİletişim: " + contact : ""}`); ok = true; } catch (err) {}
+  out.textContent = ok ? "Mesajın kopyalandı. Bu siteyi paylaşan Instagram hesabına DM olarak gönder." : "Mesajını bu siteyi paylaşan Instagram hesabına DM olarak gönder.";
 });
 
-const start = location.hash.slice(1);
-if (CATS.some(c => c.id === start)) cur = start;
-drawPlan(); drawRoomList(); drawDetail();
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (CATS.some(c => c.id === h) && h !== cur) select(h, true); });
+const caps = ["1. Seç", "2. Kopyala", "3. Yapıştır, gönder"];
+let ci = 0;
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { ci = (ci + 1) % 3; $("cap").textContent = caps[ci]; }, 3000);
+$("cap").textContent = caps[0];
+
+const h = location.hash.slice(1);
+if (CATS.some(c => c.id === h)) { home(); start(h); } else home();
 }
 </script>
 </body>
