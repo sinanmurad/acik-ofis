@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Açık Ofis</title>
+<meta name="description" content="Yapay zekayı bedava ve doğru kullan: ne soracağını toparla, ücretsiz araçla yap, satılan kursların gerçeğini gör.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, honest, plain Turkish; a helper, not a salesman
+   IDEA an architect's floor plan of your own AI office: every task is a room that gets built as you work
+   PICTURE isometric blueprint of 12 rooms; floor, walls, desk, worker, light appear per finished step
+   COLOUR blueprint blue field, white lines, sodium-yellow light for finished rooms, red only for warnings
+   TYPE Archivo 800 display + Archivo text, Archivo Narrow for plan labels
+   LAYOUT laptop: title + room list left, plan right in the blue band; phone: title, plan, room list, then the room's steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c33);--ink:light-dark(#0d1b2e,#e8f0ff);--muted:light-dark(#475569,#a9bad6);--line:light-dark(#0b4f8a,#9cc2ff);--soft:light-dark(#eef3fa,#10294a);--rule:light-dark(#d3dceb,#1f3d66);--plan:light-dark(#0b3a6e,#0b2747);--lit:#ffc21a;--warn:light-dark(#b3121f,#ff7b7b);--ok:light-dark(#0b7a46,#5fd69a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--line)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:.4em 0 .8em}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--plan);color:#eaf2ff}
+.hero a{color:#ffe28a}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro plan" "rooms plan";gap:8px 40px;align-items:start}
+.intro{grid-area:intro}
+.hero-grid .plan{grid-area:plan;align-self:center}
+.hero-grid .rooms{grid-area:rooms}
+.lede{font-size:18px;color:#cfe0ff;max-width:34em}
+.plan{position:relative;aspect-ratio:3/2;width:100%}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .room{cursor:pointer}
+.plan .room:focus{outline:none}
+.plan .room:focus .fl,.plan .room.sel .fl{stroke:var(--lit);stroke-width:2.5}
+.meter{margin-top:14px;font:500 15px/1.3 "Archivo Narrow",sans-serif;color:#cfe0ff}
+.meter b{color:var(--lit)}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:18px;padding:0;list-style:none}
+.rooms button{width:100%;min-height:44px;display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.07);color:#eaf2ff;border:1px solid rgba(207,224,255,.25);border-radius:8px;padding:8px 10px;font:500 15px/1.2 Archivo,sans-serif;cursor:pointer}
+.rooms button:hover{background:rgba(255,255,255,.14)}
+.rooms button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+.rooms button[aria-current=true]{border-color:var(--lit);background:rgba(255,194,26,.14)}
+.rooms .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px "Archivo Narrow",sans-serif;border:1px solid #9cc2ff}
+.rooms .done .n{background:var(--lit);color:#0b2747;border-color:var(--lit)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:20px;border-top:1px solid var(--rule);padding-top:20px}
+.fact b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1;color:var(--line)}
+.fact span{color:var(--muted);font-size:15px}
+.fact a{font-size:13px}
+.detail-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.detail-head p{color:var(--muted);margin:6px 0 0;max-width:40em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;border-bottom:2px solid var(--rule)}
+.tabs button{flex:none;min-height:44px;padding:8px 14px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);font:700 15px Archivo,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--line)}
+.tabs .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--rule);flex:none}
+.tabs .on .ck{background:var(--lit);border-color:var(--lit)}
+.pane{background:var(--soft);border-radius:0 0 10px 10px;padding:clamp(16px,3vw,28px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+.field small{color:var(--muted);font-weight:400}
+input[type=text],textarea,select{width:100%;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--line);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:500}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips input:checked+span{font-weight:700}
+.chips label:has(input:checked){border-color:var(--line);background:color-mix(in srgb,var(--line) 12%,var(--bg))}
+.chips label:has(input:focus-visible){outline:2px solid var(--line)}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:0;background:var(--line);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--line);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prompt{font:15px/1.5 ui-monospace,Menlo,monospace;min-height:220px;background:var(--bg)}
+.note{font-size:14px;color:var(--muted)}
+.tools{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.tools li{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.tools b{display:block}
+.tools span{font-size:14px;color:var(--muted)}
+ol.steps{padding-left:1.3em;margin:0}
+ol.steps li{margin-bottom:10px}
+.ex{display:block;margin-top:4px;padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.did{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700;min-height:44px;cursor:pointer}
+.did input{width:22px;height:22px;accent-color:var(--line)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:22px;border:1.5px solid var(--rule);border-radius:10px;overflow:hidden}
+.vs>div{padding:16px 18px}
+.vs .sold{background:color-mix(in srgb,var(--warn) 7%,var(--bg))}
+.vs .free{background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.vs h3{font-size:17px;margin-bottom:6px}
+.vs .sold h3{color:var(--warn)}
+.vs .free h3{color:var(--ok)}
+.truth{margin-top:16px;padding:14px 18px;border:1.5px dashed var(--warn);border-radius:10px}
+.truth h3{font-size:17px;color:var(--warn);margin-bottom:4px}
+.truth ul{margin:0;padding-left:1.2em}
+.src{margin-top:14px;font-size:13px;color:var(--muted)}
+.src a{overflow-wrap:anywhere}
+.reality{background:var(--plan);color:#eaf2ff}
+.reality .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px;margin-top:20px}
+.card{border:1px solid rgba(207,224,255,.3);border-radius:10px;padding:16px;background:rgba(255,255,255,.05)}
+.card h3{font-size:18px;margin-bottom:6px}
+.card .verdict{display:inline-block;font:700 13px "Archivo Narrow",sans-serif;padding:3px 8px;border-radius:4px;background:#ff7b7b;color:#2a0006;margin-bottom:8px}
+.card .verdict.mid{background:var(--lit);color:#2b2000}
+.card p{color:#cfe0ff;font-size:15px}
+.card a{color:#ffe28a;font-size:13px}
+.flags{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.flags ol{margin:0;padding-left:1.3em;color:#eaf2ff}
+.flags li{margin-bottom:8px}
+.formula{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:18px;border:1.5px solid var(--rule);border-radius:10px;overflow:hidden}
+.formula div{padding:14px;border-right:1px solid var(--rule)}
+.formula div:last-child{border-right:0}
+.formula b{display:block;font-size:18px;color:var(--line)}
+.formula span{font-size:14px;color:var(--muted)}
+.bad{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.bad>div{padding:12px 14px;border-bottom:1px solid var(--rule);font-size:15px}
+.bad .b{background:color-mix(in srgb,var(--warn) 6%,var(--bg));text-decoration:line-through;text-decoration-color:var(--warn)}
+.bad .g{background:color-mix(in srgb,var(--ok) 6%,var(--bg))}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.log{list-style:none;padding:0;margin:14px 0 0;border-left:2px solid var(--line)}
+.log li{padding:0 0 14px 16px;position:relative}
+.log li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.log time{font:700 14px "Archivo Narrow",sans-serif;color:var(--line);white-space:nowrap}
+.msg{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--soft);display:none}
+.msg.show{display:block}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "plan" "rooms"}}
+@media(max-width:720px){.cols,.vs,.flags,.split{grid-template-columns:minmax(0,1fr)}.formula{grid-template-columns:minmax(0,1fr)}.formula div{border-right:0;border-bottom:1px solid var(--rule)}.bad{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.glow{transition:opacity .6s}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <h1>Yapay zekayı bedava ve doğru kullan</h1>
+      <p class="lede">Ne istediğini seç. Birkaç soruyu cevapla, sana hazır isteği ve ücretsiz aracı verelim. Her adımı bitirdikçe planda kendi ofisin kurulur. Para ödeyerek öğretilenlerin çoğu burada bedava, işe yaramayanlar da açıkça yazıyor.</p>
+      <p class="meter">Ofisin: <b id="meterN">0</b> / 60 parça kuruldu</p>
+    </div>
+    <div class="plan" id="plan" aria-label="Ofis planı: odalara dokunarak kategori seç"></div>
+    <ul class="rooms" id="roomList"></ul>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap facts">
+    <div class="fact"><b>%37,6</b><span>Türkiye'de üretken yapay zeka kullananlar; bir yılda neredeyse ikiye katlandı. <a href="https://www.chip.com.tr/guncel/turkiye-yapay-zekaya-alisti-kullanim-bir-yilda-neredeyse-ikiye-katlandi_184345.html">TÜİK 2026</a></span></div>
+    <div class="fact"><b>%34</b><span>Kullanıcıların en büyük zorluğu: isteği yapay zekanın anlayacağı şekilde ifade etmek. <a href="https://www.rev.com/blog/ai-results">Rev anketi</a></span></div>
+    <div class="fact"><b>0 TL</b><span>Bu sitedeki her şey. Satış, sponsorlu link ve reklam yok. Kaynaklar her bölümün altında.</span></div>
+  </div>
+</section>
+
+<section class="band" id="oda" style="padding-top:0">
+  <div class="wrap">
+    <div class="detail-head">
+      <div>
+        <h2 id="dTitle">Oda</h2>
+        <p id="dSub"></p>
+      </div>
+      <button class="btn ghost" id="resetRoom" type="button">Bu odayı sıfırla</button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pane" id="pane"></div>
+    <div class="vs" id="vs"></div>
+    <div class="truth" id="truth"></div>
+    <p class="src" id="src"></p>
+  </div>
+</section>
+
+<section class="band reality" id="gercek">
+  <div class="wrap">
+    <h2>Gerçek kontrolü: para kazandıran yöntem diye satılanlar</h2>
+    <p class="lede">Bu yöntemleri anlatan kursların çoğu parasını yöntemin kendisinden değil, kurs satışından kazanıyor. Durumları kaynaklarıyla birlikte burada.</p>
+    <div class="grid" id="realityGrid"></div>
+    <div class="flags">
+      <div>
+        <h3>Bir kurs almadan önce 6 soru</h3>
+        <ol id="flagList"></ol>
+      </div>
+      <div>
+        <h3>Şikayetlerde en sık görülenler</h3>
+        <p style="color:#cfe0ff">Şikayetvar'daki yapay zeka kursu ve uygulaması şikayetlerinde üç konu öne çıkıyor: tek seferlik gibi görünen ama tekrar çekilen ödemeler, vaat edilen içeriğin gelmemesi ve iade taleplerine cevap verilmemesi. Bir kullanıcı, "yapay zeka ile kanallar ayda 3.000-5.000 dolar kazanır" vaadiyle kanal satın aldığını yazıyor.</p>
+        <p style="color:#cfe0ff">Kurs adı vermiyoruz. Amacımız kimseyi teşhir etmek değil, kalıbı tanıtmak.</p>
+        <label class="did" style="color:#eaf2ff"><input type="checkbox" id="realityDone"> Okudum, kalıbı tanıyorum</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="formul">
+  <div class="wrap">
+    <h2>Her yapay zekada çalışan 5 parçalı istek formülü</h2>
+    <p class="note">Ücretli "prompt mühendisliği" eğitimlerinin temeli bu. Sihirbaz da aynı formülle yazıyor.</p>
+    <div class="formula">
+      <div><b>1. Rol</b><span>"Sen deneyimli bir İK uzmanısın"</span></div>
+      <div><b>2. Görev</b><span>Ne istediğini tek cümleyle söyle</span></div>
+      <div><b>3. Bağlam</b><span>Kim için, neden, elindeki bilgiler</span></div>
+      <div><b>4. Kurallar ve biçim</b><span>Uzunluk, ton, tablo mu liste mi, ne yapmasın</span></div>
+      <div><b>5. Önce soru sor</b><span>"Başlamadan bana en fazla 5 soru sor"</span></div>
+    </div>
+    <div class="bad">
+      <div class="b">Bana CV yaz</div>
+      <div class="g">Sen bir İK uzmanısın. Muhasebe asistanı ilanına başvuracağım, 2 yıl deneyimim var. Uydurma bilgi ekleme. Başlamadan bana 5 soru sor, sonra tek sayfalık CV yaz.</div>
+      <div class="b">Instagram için fikir ver</div>
+      <div class="g">Kadıköy'deki kahve dükkânım için 30 günlük Reels planı yap. Kitlem 20-35 yaş öğrenciler ve çalışanlar. Her gün için ilk 2 saniyelik kanca cümlesi ve açıklama yaz. Tablo olarak ver.</div>
+      <div class="b">Bunu düzelt</div>
+      <div class="g">Aşağıdaki metnimin anlamını değiştirmeden yazım ve akış hatalarını düzelt. Sonra neyi neden değiştirdiğini madde madde yaz.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="iletisim" style="background:var(--soft)">
+  <div class="wrap split">
+    <div>
+      <h2>Araştırma sürüyor: isteğini, şikayetini yaz</h2>
+      <p>Yeni kategori isteği, işe yaramayan bir bilgi, değişen bir ücretsiz limit ya da karşına çıkan bir kurs vaadi. Her mesaj okunur; doğrulanınca siteye eklenir ve aşağıdaki günlüğe yazılır.</p>
+      <form id="fb" novalidate>
+        <div class="field">
+          <label>Ne hakkında?</label>
+          <div class="chips" id="fbType"></div>
+        </div>
+        <div class="field">
+          <label for="fbMsg">Mesajın</label>
+          <textarea id="fbMsg" placeholder="Örnek: Video kategorisindeki Kling limiti değişmiş, artık günde 50 kredi veriyor."></textarea>
+        </div>
+        <div class="field">
+          <label for="fbContact">İletişim <small>(isteğe bağlı, cevap istiyorsan)</small></label>
+          <input type="text" id="fbContact" placeholder="Instagram kullanıcı adın veya e-posta">
+        </div>
+        <button class="btn" type="submit">Gönder</button>
+        <div class="msg" id="fbMsgOut" role="status"></div>
+      </form>
+    </div>
+    <div>
+      <h2>Araştırma günlüğü</h2>
+      <p class="note">Ne zaman neyi kontrol ettik, neyi değiştirdik. Fiyatlar ve ücretsiz limitler sık değişir; her bilginin yanında tarihi var.</p>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Açık Ofis bağımsız bir rehberdir. Hiçbir araç veya kurs bize para ödemez. Ücretsiz limitler ve fiyatlar en son Kasım 2026'da kontrol edildi; kullanmadan önce aracın kendi sayfasından teyit et. Yapay zeka emin bir dille yanlış bilgi verebilir: sağlık, hukuk ve para kararlarında bir uzmana danış.</p>
+  </div>
+</footer>
+
+<script>
+{
+const CONFIG = {
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+  table: "geri_bildirim"
+};
+
+const STEPS = ["Toparla", "Sor", "Geliştir", "Dağıt", "Pazarla"];
+const D = "Kas 2026";
+
+const S = {
+  firstpage: {t: "First Page Sage, kişisel yapay zeka içerik istatistikleri 2026", u: "https://firstpagesage.com/seo-blog/ai-content-creation-statistics-report/"},
+  openai: {t: "OpenAI: İnsanlar ChatGPT'yi nasıl kullanıyor", u: "https://openai.com/index/how-people-are-using-chatgpt/"},
+  unu: {t: "UNU: yazı işlerinin üçte ikisi düzenleme ve çeviri", u: "https://c3.unu.edu/?p=2188"},
+  techradar: {t: "TechRadar: bir numaralı kullanım öğrenmek", u: "https://www.techradar.com/ai-platforms-assistants/a-third-of-people-say-theyre-now-using-generative-ai-daily-here-are-the-top-5-things-theyre-using-it-for"},
+  nblm: {t: "Google: NotebookLM limitleri", u: "https://support.google.com/notebooklm/answer/16269187?hl=en"},
+  trends: {t: "eWeek: 2026 yapay zeka fotoğraf trendleri", u: "https://www.eweek.com/news/chatgpt-photo-editing-trends-2026/"},
+  nbpro: {t: "Tom's Guide: Gemini ve Sora ücretsiz limitleri", u: "https://www.tomsguide.com/ai/google-and-openai-are-cutting-back-free-usage-for-gemini-3-pro-and-sora-2-here-are-the-new-limits"},
+  freeimg: {t: "AxeeTech: kayıtsız ücretsiz görsel araçları", u: "https://axeetech.com/15-best-free-ai-bot-image-generators/"},
+  nu: {t: "National University: 2026 yapay zeka istatistikleri", u: "https://www.nu.edu/blog/ai-statistics-trends/"},
+  menlo: {t: "Menlo Ventures: 2026 tüketici yapay zekası", u: "https://menlovc.com/perspective/2026-the-state-of-consumer-ai/"},
+  krea: {t: "Krea: 2026 ücretsiz video araçları ve limitleri", u: "https://www.krea.ai/blog/best-free-ai-video-generators-in-2026"},
+  vids: {t: "TechRepublic: Google Vids ücretsiz video", u: "https://www.techrepublic.com/article/news-google-vids-free-ai-video-generation-limits/"},
+  ytpolicy: {t: "YouTube: para kazanma politikaları", u: "https://support.google.com/youtube/answer/1311392?hl=en"},
+  ytnews: {t: "TechCrunch: YouTube yapay zeka içerik kuralları", u: "https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/"},
+  suno: {t: "Suno: ücretsiz plandaki haklar", u: "https://help.suno.com/en/articles/9601601"},
+  sunoplan: {t: "Suno: plan türleri ve günlük kredi", u: "https://help.suno.com/en/articles/2410049"},
+  sunoup: {t: "Suno fiyatları 2026: sonradan abone olmak eski şarkıları kapsamaz", u: "https://dailyaifixs.com/blog/suno-pricing-2026-free-songs-stay-non-commercial"},
+  tuik: {t: "TÜİK 2026: işletmelerin %51'i pazarlama ve satışta kullanıyor", u: "https://gazeteoksijen.com/bilim-ve-teknoloji/turkiyede-yapay-zeka-kullanimi-ikiye-katlandi-291485"},
+  prompts: {t: "Medium: prompt paketleri ve fiyatları", u: "https://medium.com/dare-to-be-better/selling-ai-prompts-online-a-money-making-opportunity-or-a-scam-ada5c76d5277"},
+  court: {t: "AI Income Court: prompt paketi satışı", u: "https://www.skool.com/ai-income-court-3070/selling-prompt-packs"},
+  faceless: {t: "AI Income Court: yüzsüz yapay zeka kanalları", u: "https://www.skool.com/ai-income-court-3070/faceless-ai-youtube-channels"},
+  kdp: {t: "KDP 2026 haftalık kitap limiti", u: "https://www.ebookpbook.com/?p=7005747"},
+  kdpd: {t: "KDP yapay zeka beyan kuralları 2026", u: "https://www.publishing.co.uk/guides/kdp-ai-content-disclosure/"},
+  scamlesson: {t: "FindSkill: kurs gelirini sor", u: "https://findskill.ai/courses/make-money-with-ai/lesson-7-scams"}
+};
+
+const CATS = [
+{
+  id: "cv", n: "1", ad: "CV ve iş başvurusu", oda: "İK odası",
+  kisa: "En çok kullanılan iş bu. Kişisel yapay zeka içeriğinde ilk sırada CV ve ön yazı var.",
+  sorular: [
+    {k: "poz", s: "Hangi işe başvuruyorsun?", t: "metin", ph: "Örnek: muhasebe asistanı"},
+    {k: "den", s: "Deneyimin", t: "secim", o: ["Yeni mezun", "1-3 yıl", "3-10 yıl", "10 yıldan fazla"]},
+    {k: "elde", s: "Elinde ne var?", t: "secim", o: ["Eski CV'm var", "LinkedIn profilim var", "Hiçbir şey yok"]},
+    {k: "ilan", s: "İlan metni", t: "uzun", ph: "Varsa ilanı buraya yapıştır (isteğe bağlı)"},
+    {k: "dil", s: "CV dili", t: "secim", o: ["Türkçe", "İngilizce"]}
+  ],
+  sablon: a => `Sen deneyimli bir insan kaynakları uzmanı ve CV editörüsün.
+
+Görev: ${a.poz || "[pozisyon]"} pozisyonu için CV hazırlamama yardım et.
+Deneyimim: ${a.den || "belirtmedim"}.
+${a.elde === "Eski CV'm var" ? "Bu mesajın altına eski CV'mi yapıştıracağım; onu yeniden yaz." : a.elde === "LinkedIn profilim var" ? "Bu mesajın altına LinkedIn profilimdeki bilgileri yapıştıracağım." : "Henüz CV'm yok; bilgilerimi bana tek tek sorarak topla."}
+${a.ilan ? "Başvurduğum ilan:\n" + a.ilan + "\n" : ""}
+Kurallar:
+1. Uydurma bilgi, beceri veya rakam ekleme. Emin olmadığın yerde bana sor.
+2. Her deneyimi "ne yaptım + sonucu ne oldu" biçiminde, mümkünse rakamla yaz.
+3. Otomatik CV tarayıcılarının (ATS) okuyabileceği sade, tek sütunlu bir düzen kullan.
+4. En fazla 1 sayfa.
+5. Sonunda, ilanın istediği ama bende olmayan şeyleri ayrıca listele.
+
+Başlamadan önce bana en fazla 5 soru sor. Cevaplarımdan sonra CV'yi ${a.dil || "Türkçe"} yaz.`,
+  araclar: [
+    {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümleri bu iş için yeterli. Günlük mesaj limiti var ama tek CV'ye yeter."},
+    {ad: "Google Dokümanlar veya Canva", not: "Ücretsiz CV şablonları. Yapay zekanın yazdığı metni buraya yerleştirip PDF al."}
+  ],
+  adim: {
+    "Geliştir": ["Her ilan için ayrı uyarlat.", "Bu ilan için CV'mi uyarla; ilandaki anahtar kelimelerle eşleştir ama yalan ekleme.", "Ön yazı iste.", "Bu CV ve ilana göre 150 kelimelik samimi ama resmi bir ön yazı yaz.", "Mülakat provası yap.", "Bu ilana göre bana 10 mülakat sorusu sor. Her cevabımı 10 üzerinden puanla ve nasıl iyileşeceğini söyle. Soruları tek tek sor."],
+    "Dağıt": ["Kariyer.net, LinkedIn ve Yenibiris gibi sitelerde aynı CV'yi değil, ilana göre uyarlanmış CV'yi gönder.", "", "Kamu ilanları için resmi kariyer sitelerini takip et.", "", "Dosyayı her zaman PDF gönder; dosya adını 'Ad-Soyad-Pozisyon.pdf' yap.", ""],
+    "Pazarla": ["LinkedIn başlığını ve Hakkında bölümünü yazdır.", "Bu CV'ye göre LinkedIn başlığı (en fazla 120 karakter) ve 3 paragraflık Hakkında yazısı öner. Abartılı sıfatlar kullanma.", "Ağındaki 5-10 kişiye kısa bir mesaj gönder.", "Eski iş arkadaşıma, iş aradığımı söyleyen, baskı kurmayan 3 cümlelik bir mesaj yaz."]
+  },
+  satilan: "Ücretli CV yazım hizmetleri ve 'ATS uyumlu CV şablon paketleri'. Bu kategori için fiyat verisi henüz derlemedik; görürsen aşağıdan bildir.",
+  bedava: "Sihirbazdaki istek ve ücretsiz bir sohbet aracı. Fark yaratan şey şablon değil, her ilana göre uyarlamak.",
+  gercek: ["Yapay zekanın yazdığı CV'yi okumadan gönderme. Eklenmiş tek bir uydurma beceri mülakatta ortaya çıkar.", "Kimlik numarası, adres gibi kişisel verileri sohbete yapıştırma; CV'de şehir yeterli."],
+  kaynak: ["firstpage"]
+},
+{
+  id: "yazi", n: "2", ad: "Yazı, mesaj, dilekçe", oda: "Yazı masası",
+  kisa: "Yapay zeka çoğu zaman yazardan çok editör olarak kullanılıyor. Yazı işlerinin üçte ikisi kişinin kendi metnini düzeltmek, düzenlemek veya çevirmek.",
+  sorular: [
+    {k: "tur", s: "Ne yazıyorsun?", t: "secim", o: ["E-posta", "Dilekçe", "Şikayet metni", "Sosyal medya yazısı", "Kendi metnimi düzelt", "Çeviri"]},
+    {k: "kime", s: "Kime?", t: "metin", ph: "Örnek: kargo firmasının müşteri hizmetleri"},
+    {k: "ton", s: "Ton", t: "secim", o: ["Resmi", "Samimi", "Kararlı ama kibar"]},
+    {k: "mesaj", s: "Ne söylemek istiyorsun?", t: "uzun", ph: "Kendi kelimelerinle, dağınık olabilir. Düzeltme veya çeviri istiyorsan metni buraya yapıştır."}
+  ],
+  sablon: a => {
+    if (a.tur === "Kendi metnimi düzelt") return `Aşağıdaki metnimi düzelt.
+
+Kurallar:
+1. Anlamı ve benim üslubumu değiştirme.
+2. Sadece yazım, noktalama ve akış hatalarını düzelt.
+3. Daha resmi veya daha süslü hale getirme.${a.ton ? "\n4. Ton: " + a.ton.toLowerCase() + "." : ""}
+
+Önce düzeltilmiş metni ver. Sonra neyi neden değiştirdiğini madde madde yaz.
+
+Metnim:
+${a.mesaj || "[metnini buraya yapıştır]"}`;
+    if (a.tur === "Çeviri") return `Aşağıdaki metni çevir.
+
+Kurallar:
+1. Kelime kelime değil, anlamı koruyarak doğal bir dille çevir.
+2. Ton: ${(a.ton || "resmi").toLowerCase()}.${a.kime ? "\n3. Okuyacak kişi: " + a.kime + "." : ""}
+4. Emin olmadığın deyim veya terim varsa sonunda ayrıca belirt.
+
+Hangi dile çevireceğini başlamadan bana sor.
+
+Metin:
+${a.mesaj || "[metni buraya yapıştır]"}`;
+    return `Sen dikkatli bir yazı editörüsün.
+
+Görev: Bir ${(a.tur || "metin").toLowerCase()} yazmama yardım et.
+Kime: ${a.kime || "[alıcı]"}
+Ton: ${(a.ton || "resmi").toLowerCase()}
+Söylemek istediğim (dağınık olabilir):
+${a.mesaj || "[ne söylemek istiyorsun]"}
+
+Kurallar:
+1. Kısa ve net olsun.
+2. Tarih, sipariş numarası, kanun maddesi gibi bilgileri uydurma. Bilmediğin yere [köşeli parantez] koy.
+3. ${a.tur === "Şikayet metni" ? "Olayı tarih sırasıyla anlat ve sonunda ne talep ettiğimi açıkça yaz." : a.tur === "Dilekçe" ? "Resmi dilekçe düzenini kullan: başlık, konu, açıklama, talep, tarih ve imza yeri." : a.tur === "Sosyal medya yazısı" ? "İlk cümle merak uyandırsın; sonda tek bir çağrı olsun." : "Konu satırı da öner."}
+
+Önce bana eksik bilgiler için en fazla 3 soru sor, sonra yaz.`;
+  },
+  araclar: [
+    {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümler yeterli. Uzun bir metin için yeni sohbet aç; konu karışmaz."}
+  ],
+  adim: {
+    "Geliştir": ["3 farklı uzunlukta versiyon iste.", "Bunun kısa, orta ve uzun üç versiyonunu yaz.", "Yapay zeka gibi kokmasın.", "Daha doğal olsun; 'ayrıca', 'sonuç olarak' gibi kalıpları azalt, benim cümlelerimi koru.", "Kendi tarzını öğret.", "Daha önce yazdığım şu metin gibi yaz: [eski bir yazını yapıştır]"],
+    "Dağıt": ["Şikayet için önce firmanın resmi kanalını kullan; yazılı kayıt kalsın.", "", "Cevap alamazsan tüketici şikayetleri için e-Devlet'teki resmi başvuru yollarına bak.", "", "Resmi kurumlara gönderirken dilekçeyi yazdırıp imzala.", ""],
+    "Pazarla": ["Sosyal medya yazısında ilk cümle her şeydir.", "Bu yazı için 5 farklı ilk cümle öner; merak uyandırsın ama abartmasın."]
+  },
+  satilan: "'ChatGPT prompt paketleri' ve hazır yazı şablonları. Etsy'de çoğu 4,50 ile 9,99 dolar arasında satılıyor.",
+  bedava: "Bu sayfadaki 5 parçalı formül ve sihirbaz. Hazır paketlerdeki istekler de aynı yapıda.",
+  gercek: ["Resmi yazılarda kanun maddesi, tarih veya kurum adı uydurabilir. Göndermeden önce kontrol et.", "Başkasına ait kişisel bilgileri ve şifreleri sohbete yapıştırma."],
+  kaynak: ["openai", "unu", "prompts"]
+},
+{
+  id: "ogren", n: "3", ad: "Öğrenme, ders, İngilizce", oda: "Kütüphane",
+  kisa: "Birçok ülkede yapay zekanın bir numaralı kullanım alanı öğrenmek. Sabırlı bir özel öğretmen gibi kullan, ödevi yazdırma.",
+  sorular: [
+    {k: "konu", s: "Ne öğrenmek istiyorsun?", t: "metin", ph: "Örnek: İngilizce konuşma, Excel, TYT matematik"},
+    {k: "sev", s: "Seviyen", t: "secim", o: ["Hiç bilmiyorum", "Biraz biliyorum", "Orta seviye"]},
+    {k: "amac", s: "Amacın", t: "secim", o: ["Sınav", "İş", "Konuşma pratiği", "Merak"]},
+    {k: "sure", s: "Günde ne kadar zaman ayırabilirsin?", t: "secim", o: ["15 dakika", "30 dakika", "1 saat"]}
+  ],
+  sablon: a => `Sen sabırlı ve teşvik edici bir öğretmensin.
+
+Öğrenmek istediğim: ${a.konu || "[konu]"}
+Seviyem: ${a.sev || "bilmiyorum"}
+Amacım: ${a.amac || "genel"}
+Günde ayırabileceğim süre: ${a.sure || "30 dakika"}
+
+Şöyle ilerle:
+1. Önce 3 kısa soruyla gerçek seviyemi ölç.
+2. Bana 2 haftalık, günlük süreme uyan bir plan çıkar.
+3. Her derste konuyu basitçe anlat, bir örnek ver, sonra bana bir soru sor ve cevabımı bekle. Cevabı hemen söyleme.
+4. Yanlış yaptıklarımı not et ve sonraki derslerde tekrar sor.
+${a.amac === "Konuşma pratiği" ? "5. Benimle İngilizce sohbet et. Hatalarımı mesajının sonunda kısaca düzelt, sohbeti bölme.\n" : ""}${a.amac === "Sınav" ? "5. Sınavda çıkan soru tiplerine benzer sorular sor ve çözümü adım adım göster.\n" : ""}
+Bir bilgiden emin değilsen bunu açıkça söyle.`,
+  araclar: [
+    {ad: "NotebookLM", not: "Kendi ders notlarını ve PDF'lerini yükle, sadece onlardan cevap versin. Ücretsiz: 100 not defteri, her birinde 50 kaynak, günde 50 soru ve 3 sesli özet."},
+    {ad: "ChatGPT veya Gemini sesli mod", not: "İngilizce konuşma pratiği için. Ücretsiz sürümde süre sınırlı."},
+    {ad: "Claude", not: "Uzun metinleri adım adım açıklatmak için. Ücretsiz sürüm günlük limitli."}
+  ],
+  adim: {
+    "Geliştir": ["Bilmediğin kelimelerden kart yap.", "Bu dersteki yeni kelimelerden 10 soru-cevap kartı yap; ön yüz Türkçe, arka yüz İngilizce.", "Anlamadığını daha basit iste.", "Bunu 12 yaşındaki birine anlatır gibi, günlük hayattan bir örnekle anlat.", "Haftalık tekrar.", "Bu hafta yanlış yaptığım konulardan 10 soruluk bir test hazırla."],
+    "Dağıt": ["Ödevi yapay zekaya yazdırma: hem öğrenmezsin hem öğretmen fark eder. Bunun yerine konuyu anlattır, taslağını kendin yaz, sonra hatalarını göstersin.", "", "Sınavdan önce notlarını NotebookLM'e yükle ve kendine test çöz.", ""],
+    "Pazarla": ["Öğrendiğini başkasına anlatmak en iyi tekrardır.", "Bugün öğrendiğim konuyu 5 maddelik bir özet haline getir; arkadaşıma anlatabileceğim kadar basit olsun."]
+  },
+  satilan: "'Prompt mühendisliği' ve 'yapay zeka ile öğren' kursları. Temeli bu sayfadaki 5 parçalı formül. Canlı mentorluk veren eğitimler ayrı bir değer sunabilir, ama başlamak için gerekli değil.",
+  bedava: "Sihirbazdaki öğretmen isteği, NotebookLM ve ücretsiz sohbet araçları.",
+  gercek: ["Yapay zeka emin bir dille yanlış bilgi verebilir. Sınav konularını ders kitabıyla karşılaştır.", "Matematikte cevabı değil adımları iste; adım adım kontrol etmek hatayı yakalar."],
+  kaynak: ["techradar", "nblm"]
+},
+{
+  id: "foto", n: "4", ad: "Fotoğraf ve viral trendler", oda: "Stüdyo",
+  kisa: "Kendini kutulu oyuncak figüre çevirme, karikatür, film karesi havası. Instagram'da en çok paylaşılan yapay zeka işleri.",
+  sorular: [
+    {k: "tur", s: "Ne yapmak istiyorsun?", t: "secim", o: ["Kutulu oyuncak figür", "Karikatür", "Profesyonel profil fotoğrafı", "Eski fotoğrafı onar", "Film karesi havası", "Sıfırdan görsel"]},
+    {k: "ad", s: "Figür kutusuna yazılacak isim veya görselin konusu", t: "metin", ph: "Örnek: Bahçıvan Sinan"},
+    {k: "detay", s: "Eklemek istediğin detaylar", t: "metin", ph: "Örnek: elinde kahve, yanında kedi, mavi tonlar"},
+    {k: "yer", s: "Nerede kullanacaksın?", t: "secim", o: ["Instagram gönderisi", "Profil fotoğrafı", "Baskı"]}
+  ],
+  sablon: a => {
+    const oran = a.yer === "Profil fotoğrafı" ? "Kare (1:1) format." : a.yer === "Baskı" ? "Yüksek çözünürlük, dikey A4 oranı." : "Dikey 4:5 format.";
+    const d = a.detay ? " " + a.detay + "." : "";
+    const map = {
+      "Kutulu oyuncak figür": `Yüklediğim fotoğraftaki kişiyi, şeffaf plastik pencereli bir koleksiyon kutusunun içinde duran 3D oyuncak figüre dönüştür. Yüz hatlarını, saçını ve kıyafetini koru. Kutunun üstüne büyük harflerle "${a.ad || "İSİM"}" yaz. Figürün yanında kişiye uygun 2-3 küçük aksesuar olsun.${d} Sade arka plan, stüdyo ışığı. ${oran}`,
+      "Karikatür": `Yüklediğim fotoğraftaki kişiyi sevimli bir karikatüre dönüştür. Kafası biraz büyük, ifadesi abartılı ama tanınabilir olsun. Konusu: ${a.ad || "kişinin mesleği"}.${d} Renkli, temiz çizgiler. ${oran}`,
+      "Profesyonel profil fotoğrafı": `Yüklediğim fotoğraftan profesyonel bir profil fotoğrafı oluştur. Yüzümü değiştirme, sadece ışığı, arka planı ve kıyafeti düzenle. Sade gri arka plan, yumuşak stüdyo ışığı, koyu ceket.${d} ${oran}`,
+      "Eski fotoğrafı onar": `Yüklediğim eski fotoğrafı onar: çizikleri ve lekeleri temizle, netliği artır. Yüzleri değiştirme, yeni detay uydurma.${d} ${a.yer === "Baskı" ? "Baskıya uygun yüksek çözünürlük." : ""} Önce siyah beyaz onarılmış halini, sonra doğal tonlarda renklendirilmiş halini ver.`,
+      "Film karesi havası": `Yüklediğim fotoğrafı eski bir filmden alınmış kareye çevir: hafif gren, sıcak tonlar, biraz soluk renkler, yumuşak ışık. Kişiyi ve kompozisyonu değiştirme.${d} ${oran}`,
+      "Sıfırdan görsel": `Şu görseli oluştur: ${a.ad || "[konu]"}.${d}
+Stil: [gerçekçi fotoğraf / çizim / 3D]
+Işık: [gün batımı / stüdyo / gece]
+Kamera: [yakın çekim / geniş açı]
+${oran}`
+    };
+    return map[a.tur] || map["Kutulu oyuncak figür"];
+  },
+  araclar: [
+    {ad: "Gemini (Nano Banana)", not: "Fotoğraf düzenlemede en güçlü ücretsiz seçenek. Günlük limitli; Nano Banana Pro ücretsiz kullanıcıya günde 3 görsel veriyor."},
+    {ad: "ChatGPT görsel", not: "Ücretsiz sürümde günlük kota var."},
+    {ad: "Ideogram", not: "Görselin içinde düzgün yazı gerekiyorsa (kutu üstündeki isim gibi) daha iyi."},
+    {ad: "Perchance", not: "Kayıt gerektirmeyen, sınırsız ücretsiz görsel aracı. Kalitesi daha düşük, deneme için ideal."}
+  ],
+  adim: {
+    "Geliştir": ["Tek seferde mükemmel bekleme; her seferinde tek bir şeyi değiştir.", "Yüzü daha çok bana benzet, geri kalan her şeyi aynı bırak.", "Yazıyı düzelt.", "Kutunun üstündeki yazıyı tam olarak şöyle yaz: [isim]. Başka hiçbir şeyi değiştirme."],
+    "Dağıt": ["Instagram için önce/sonra geçişli kısa bir Reels yap: ilk 1 saniye gerçek fotoğraf, sonra sonuç.", "", "Gönderi boyutu 4:5, Reels 9:16 olsun.", ""],
+    "Pazarla": ["Kullandığın isteği açıklamaya yaz ve 'sen de dene' de. İnsanlar kaydeder, kaydetme gönderiyi büyütür.", "Bu görsel için Instagram açıklaması yaz: ilk cümle merak uyandırsın, kullandığım istek sonda dursun."]
+  },
+  satilan: "Trend istek paketleri ve 'tek tıkla figür yap' uygulamaları; bazıları haftalık abonelik çekiyor.",
+  bedava: "Sihirbazdaki istek ve ücretsiz Gemini veya ChatGPT. Trend istekleri aslında tek bir temel istek ve bir iki değişiklikten ibaret.",
+  gercek: ["Başkasının fotoğrafını izni olmadan dönüştürüp paylaşma.", "Uygulama mağazasında 'ücretsiz deneme' diye başlayıp birkaç gün sonra abonelik çeken uygulamalara dikkat; deneme bitmeden iptal et."],
+  kaynak: ["trends", "nbpro", "freeimg"]
+},
+{
+  id: "asistan", n: "5", ad: "Günlük asistan: para, plan, alışveriş", oda: "Sekreterlik",
+  kisa: "Bütçe soruları, seyahat planı, alışverişte karşılaştırma. Yapay zeka kullananların büyük kısmı bunlar için de kullanıyor.",
+  sorular: [
+    {k: "konu", s: "Neye yardım lazım?", t: "secim", o: ["Aylık bütçe", "Seyahat planı", "Alışverişte karşılaştırma", "Haftalık plan ve yapılacaklar", "Haftalık yemek planı"]},
+    {k: "detay", s: "Detaylar", t: "uzun", ph: "Örnek: 3 kişilik aile, Antalya'ya 4 gün, çocuklar 6 ve 9 yaşında"},
+    {k: "butce", s: "Bütçe", t: "metin", ph: "Örnek: 25.000 TL (isteğe bağlı)"},
+    {k: "kisit", s: "Olmazsa olmaz veya kesinlikle olmasın", t: "metin", ph: "Örnek: uçak yok, glutensiz"}
+  ],
+  sablon: a => `Sen düzenli ve gerçekçi bir kişisel asistansın.
+
+Konu: ${a.konu || "[konu]"}
+Detaylar: ${a.detay || "[detaylar]"}
+${a.butce ? "Bütçe: " + a.butce + "\n" : ""}${a.kisit ? "Kısıtlar: " + a.kisit + "\n" : ""}
+Kurallar:
+1. Sonucu tablo olarak ver; Google E-Tablolar'a yapıştırabileceğim biçimde olsun.
+2. ${a.konu === "Alışverişte karşılaştırma" ? "Ürünleri fiyat, garanti, kullanıcı şikayetleri ve bana uygunluk açısından karşılaştır. Fiyatların güncel olmayabileceğini belirt ve her biri için kontrol edebileceğim kaynak göster." : a.konu === "Seyahat planı" ? "Günleri saat aralıklarıyla planla, yol sürelerini gerçekçi tut, her gün bir boşluk bırak." : a.konu === "Aylık bütçe" ? "Gelir ve giderleri kategorilere ayır, kısabileceğim 3 kalemi öner. Yatırım tavsiyesi verme." : "Gerçekçi ol; bir güne en fazla 3 büyük iş koy."}
+3. Bilmediğin fiyat, saat veya adresi uydurma; "kontrol et" diye işaretle.
+
+Başlamadan bana en fazla 3 soru sor.`,
+  araclar: [
+    {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümler yeterli. Güncel fiyatlar için web araması yapan modu kullan ve linklere kendin tıkla."},
+    {ad: "Google E-Tablolar", not: "Ücretsiz. Tabloyu buraya yapıştır, her ay üzerine yaz."}
+  ],
+  adim: {
+    "Geliştir": ["Tabloyu kendine göre düzelttir.", "Market harcamasını haftalık böl ve her hafta için alışveriş listesi çıkar.", "Kontrol ettir.", "Bu plandaki varsayımları listele; hangileri yanlış çıkarsa plan bozulur?"],
+    "Dağıt": ["Planı ailenle paylaş; tablo herkesin göreceği yerde olsun.", "", "Takvime eklemesi gereken şeyler için Gemini'nin Google Takvim bağlantısını kullanabilirsin.", ""],
+    "Pazarla": ["Alışkanlık yap: her pazartesi aynı isteği kullan, sadece bu haftanın bilgilerini değiştir.", ""]
+  },
+  satilan: "'Yapay zeka kişisel asistan' uygulamaları. Çoğu ücretsiz sohbet araçlarının üzerine yapılmış bir arayüz ve bazıları haftalık abonelik çekiyor.",
+  bedava: "Ücretsiz sohbet aracı ve Google E-Tablolar. Aynı işi yapar.",
+  gercek: ["Para, sağlık ve hukuk kararlarını tek başına yapay zekaya bırakma; bir uzmana danış.", "Fiyat ve açılış saatleri eski olabilir. Rezervasyondan önce resmi sayfadan kontrol et."],
+  kaynak: ["nu", "menlo"]
+},
+{
+  id: "video", n: "6", ad: "Yapay zeka ile video", oda: "Kurgu odası",
+  kisa: "Kursların en çok satıldığı alanlardan biri. Ücretsiz krediyle günde birkaç kısa klip üretilebiliyor; uzun video, kısa kliplerin kurgusudur.",
+  sorular: [
+    {k: "tur", s: "Ne tür video?", t: "secim", o: ["Ürün tanıtımı", "Reels veya Shorts", "Kısa hikaye veya animasyon", "Fotoğrafı hareketlendir"]},
+    {k: "konu", s: "Konu", t: "uzun", ph: "Örnek: el yapımı sabunlarımı tanıtan 30 saniyelik video"},
+    {k: "sure", s: "Toplam süre", t: "secim", o: ["8 saniye", "30 saniye", "1 dakika"]},
+    {k: "stil", s: "Stil", t: "secim", o: ["Gerçekçi", "Sinematik", "Animasyon"]}
+  ],
+  sablon: a => {
+    const n = a.sure === "1 dakika" ? 8 : a.sure === "30 saniye" ? 4 : 1;
+    return `Sen bir video yönetmenisin. Video yapay zeka araçlarına (Veo, Kling) yazılacak istekler hazırlayacaksın.
+
+Video: ${a.tur || "kısa video"}
+Konu: ${a.konu || "[konu]"}
+Toplam süre: ${a.sure || "30 saniye"}
+Stil: ${(a.stil || "sinematik").toLowerCase()}
+
+Görev:
+1. Videoyu her biri yaklaşık 8 saniyelik ${n} sahneye böl.
+2. Her sahne için İngilizce bir video isteği yaz. Şu sırayla: Sahne ve konu, kamera hareketi, ışık, hareket, ses.
+3. Bütün sahnelerde aynı karakter veya ürün aynı görünsün; tarifini her istekte tekrarla.
+4. ${a.tur === "Reels veya Shorts" ? "İlk sahne ilk 2 saniyede dikkat çekmeli; dikey 9:16." : a.tur === "Ürün tanıtımı" ? "Son sahnede ürün net görünsün ve ekrana yazı için boşluk kalsın." : "Sahneler arasında akış olsun."}
+5. Sonunda ekrana yazılacak kısa metinleri ve uygun müzik tarzını öner.
+
+Başlamadan önce eksik bilgi varsa en fazla 3 soru sor.`;
+  },
+  araclar: [
+    {ad: "Google Flow (Veo)", not: "Abonelik olmadan günde 50 kredi; yaklaşık 5 kısa klip. Ücretsiz kalitenin en iyisi."},
+    {ad: "Kling", not: "Günde 66 kredi; yaklaşık 6 standart klip. 720p ve filigranlı."},
+    {ad: "Google Vids", not: "Kişisel Google hesabıyla ayda 6 ücretsiz video üretimi; masaüstünden."},
+    {ad: "Dikkat: Gemini uygulaması", not: "Gemini uygulamasında video üretmek ücretli Google planı gerektiriyor. Bedava yol Flow."}
+  ],
+  adim: {
+    "Geliştir": ["Aynı karakteri korumak için önce görsel üret, sonra o görseli videoya çevir.", "Bu karakterin önden, yandan ve tam boy 3 görselini üret; kıyafeti ve yüzü hep aynı olsun.", "Beğenmediğin sahnede tek şeyi değiştir.", "Aynı sahne, ama kamera yavaşça sağa kaysın. Geri kalan her şey aynı."],
+    "Dağıt": ["Klipleri ücretsiz bir video düzenleyicide (CapCut gibi) birleştir, yazı ve müzik ekle.", "", "Reels, Shorts ve TikTok için 9:16 dikey dışa aktar.", "", "Platform istiyorsa yapay zeka ile üretildiğini belirt.", ""],
+    "Pazarla": ["İlk 2 saniye her şeydir. Tek videoyla değil seriyle büyürsün.", "Bu video konusunda 10 bölümlük bir seri fikri ver; her bölümün ilk 2 saniyesini yaz."]
+  },
+  satilan: "'Sora gibi araçlarla yurt dışındaki işletmelere video üretip dolar kazan' tipi Türkçe eğitimler. Bazıları 'paylaşımlı hesap erişimi' de vaat ediyor (Kasım 2026'da Türkçe eğitim pazar yerlerinde incelendi).",
+  bedava: "Flow ve Kling'in günlük ücretsiz kredileri, sihirbazdaki sahne isteği ve ücretsiz bir düzenleyici.",
+  gercek: ["'Tamamen bedava ve sınırsız' doğru değil: ücretsiz kredi günde birkaç klip eder. Çok üretmek için ücretli plan gerekir.", "Paylaşımlı hesaplar çoğu aracın kullanım şartlarına aykırıdır; hesap kapanabilir, içeriğin gider."],
+  kaynak: ["krea", "vids"]
+},
+{
+  id: "insta", n: "7", ad: "Instagram ve TikTok büyütme", oda: "Sosyal medya odası",
+  kisa: "Yapay zeka içerik planını, metni ve görseli hızlandırır. Büyümeyi ise düzenli paylaşım ve istatistiklere bakmak getirir.",
+  sorular: [
+    {k: "tip", s: "Hesap türü", t: "secim", o: ["Kişisel marka", "İşletme", "Hobi veya bilgi sayfası", "Yüzsüz sayfa"]},
+    {k: "konu", s: "Hesabın konusu", t: "metin", ph: "Örnek: bahçe ve peyzaj ipuçları"},
+    {k: "kitle", s: "Kime hitap ediyor?", t: "metin", ph: "Örnek: bahçesi olan 30-50 yaş ev sahipleri"},
+    {k: "siklik", s: "Haftada kaç paylaşım yapabilirsin?", t: "secim", o: ["3", "5", "7"]}
+  ],
+  sablon: a => `Sen deneyimli bir sosyal medya stratejistisin.
+
+Hesap türü: ${a.tip || "[tür]"}
+Konu: ${a.konu || "[konu]"}
+Hedef kitle: ${a.kitle || "[kitle]"}
+Haftada ${a.siklik || "3"} paylaşım yapabilirim.
+
+Görev: 30 günlük içerik planı hazırla.
+Her paylaşım için şunları tablo olarak ver: gün, format (Reels / carousel / tek görsel), konu, ilk 2 saniyelik kanca cümlesi, kısa açıklama, en fazla 5 hashtag.
+
+Kurallar:
+1. İçeriklerin yarısı kitleye işe yarar bilgi, çeyreği hikaye veya kamera arkası, çeyreği satış veya çağrı olsun.
+2. Takipçi satın alma, otomatik beğeni veya takip botu önerme.
+3. ${a.tip === "Yüzsüz sayfa" ? "Yüz göstermeden yapılabilecek formatlar öner ama her içerikte benim yorumum veya deneyimim olsun." : "Benim yüzümün veya sesimin olduğu içeriklere yer ver; güven onlardan gelir."}
+
+Başlamadan önce hesabım hakkında bana 5 soru sor.`,
+  araclar: [
+    {ad: "ChatGPT, Gemini veya Claude", not: "Plan, kanca cümleleri ve açıklamalar için ücretsiz sürümler yeterli."},
+    {ad: "Stüdyo ve Kurgu odaları", not: "Görsel ve video için 4. ve 6. odadaki ücretsiz araçlar."},
+    {ad: "Instagram'ın kendi istatistikleri", not: "Ücretsiz. Hangi paylaşımın kaydedildiğini ve paylaşıldığını buradan gör."}
+  ],
+  adim: {
+    "Geliştir": ["Her hafta istatistiklerini yapay zekaya yapıştır.", "Bu haftaki paylaşımlarımın erişim, kaydetme ve paylaşım sayıları bunlar: [...]. En iyi 3'ü neden işe yaradı? Gelecek hafta neyi değiştireyim?", "Kancaları test et.", "Bu video için 5 farklı ilk cümle yaz; hepsi farklı bir duyguya hitap etsin."],
+    "Dağıt": ["Aynı dikey videoyu Reels, TikTok ve Shorts'a yükle.", "", "Paylaşımları planla ve haftalık aynı günlerde paylaş; düzen, mükemmellikten önemlidir.", ""],
+    "Pazarla": ["Profil açıklamanda tek net vaat olsun.", "Bu hesap için 150 karakterlik profil açıklaması yaz: kime, ne fayda, tek çağrı.", "İlk saatte gelen yorumlara cevap ver; benzer hesaplarla ortak içerik yap.", ""]
+  },
+  satilan: "Türkçe eğitim pazar yerlerinde 'Instagram otomasyonu', 'kişisel markalaşma' gibi modüller tanesi 500 TL. Yurt dışında 'yüzsüz Instagram' paketleri indirimde bile 150-300 dolar (Kasım 2026'da incelendi).",
+  bedava: "Sihirbazdaki 30 günlük plan isteği, ücretsiz araçlar ve Instagram'ın kendi istatistikleri.",
+  gercek: ["Takipçi satın almak ve otomatik beğeni botları hesabı riske atar.", "'40 günde 100 bin takipçi' gibi örnekler tek kişinin sonucudur, kanıt değildir."],
+  kaynak: []
+},
+{
+  id: "youtube", n: "8", ad: "YouTube kanalı", oda: "Yayın odası",
+  kisa: "Yapay zeka senaryoyu ve fikri hızlandırır. YouTube ise şablonla seri üretilen içeriğe para ödemiyor; senin katkın şart.",
+  sorular: [
+    {k: "format", s: "Nasıl bir kanal?", t: "secim", o: ["Yüzümü gösteririm", "Yüzsüz ama kendi sesim", "Tamamen yapay zeka"]},
+    {k: "konu", s: "Kanalın konusu", t: "metin", ph: "Örnek: GTA 6 haberleri"},
+    {k: "tur", s: "Video türü", t: "secim", o: ["Shorts", "Uzun video", "İkisi de"]},
+    {k: "zaman", s: "Haftada ayırabileceğin zaman", t: "secim", o: ["2 saat", "5 saat", "10 saatten fazla"]}
+  ],
+  sablon: a => `Sen bir YouTube içerik danışmanısın.
+
+Kanal konusu: ${a.konu || "[konu]"}
+Format: ${a.format || "[format]"}
+Video türü: ${a.tur || "ikisi de"}
+Haftalık zamanım: ${a.zaman || "5 saat"}
+
+Görev:
+1. Bu konuda izleyicilerin gerçekten aradığı 10 video fikri öner; her biri için başlık ve kapak fikri ver.
+2. En iyi fikir için ${a.tur === "Shorts" ? "45 saniyelik" : "8-10 dakikalık"} bir senaryo yaz: ilk 15 saniyede neden izlemesi gerektiği net olsun.
+3. Senaryoda benim kişisel görüşüm, deneyimim veya yorumum için [BENİM YORUMUM] diye boşluklar bırak.
+4. Zamanıma uygun gerçekçi bir haftalık yayın planı çıkar.
+
+Kurallar:
+- Aynı kalıbı tekrar eden, şablonla seri üretilmiş içerik önerme; YouTube buna para ödemiyor.
+- Bilmediğin bilgiyi uydurma; haberlerde kaynak göstermemi hatırlat.`,
+  araclar: [
+    {ad: "ChatGPT, Gemini veya Claude", not: "Fikir, başlık ve senaryo için ücretsiz sürümler yeterli."},
+    {ad: "Kurgu odası", not: "Görüntü ve klipler için 6. odadaki ücretsiz video araçları."},
+    {ad: "YouTube Studio", not: "Ücretsiz. İzlenme süresi ve izleyicinin videoyu nerede bıraktığını gösterir."}
+  ],
+  adim: {
+    "Geliştir": ["İzleyicinin videoyu bıraktığı saniyeye bak ve oradan düzelt.", "Bu videoda izleyiciler 0:40'ta bırakıyor. Senaryonun bu kısmı şöyle: [...]. Nasıl daha merak uyandırıcı yaparım?", "Başlık alternatifleri.", "Bu video için abartısız, merak uyandıran 10 başlık yaz."],
+    "Dağıt": ["Shorts'ları uzun videolara yönlendirmek için kullan.", "", "Yapay zeka ile üretilmiş gerçekçi görüntüleri yüklerken YouTube'un istediği etiketi işaretle.", ""],
+    "Pazarla": ["Yorumlara cevap ver; sık gelen soruları yeni video fikrine çevir.", "Bu videonun yorumlarından en çok sorulan 5 soruyu çıkar ve her biri için video fikri öner: [yorumları yapıştır]"]
+  },
+  satilan: "'Yüzsüz YouTube otomasyonu' kursları. Ayda binlerce dolar vaat ediyorlar. Şikayetvar'da bu vaatle kanal satın alıp para kaybettiğini yazan kullanıcılar var.",
+  bedava: "Sihirbazdaki fikir ve senaryo isteği, ücretsiz araçlar ve YouTube Studio.",
+  gercek: ["YouTube; şablonla üretilmiş, tekrarlayan içeriğe ve sağlık, finans gibi hassas konuları anlatan yapay zeka 'uzman' karakterlerine reklam geliri vermiyor.", "Yapay zeka yasak değil; senin özgün katkın olmadan para kazanılmıyor."],
+  kaynak: ["ytpolicy", "ytnews", "faceless"]
+},
+{
+  id: "muzik", n: "9", ad: "Müzik yapma", oda: "Ses stüdyosu",
+  kisa: "Türkiye'de en hızlı yükselen yapay zeka aramalarından biri. Hediye şarkı, jingle, video müziği.",
+  sorular: [
+    {k: "ne", s: "Ne için?", t: "secim", o: ["Hediye şarkı", "Video arka plan müziği", "Kendi şarkı sözüm var", "İşletmem için jingle"]},
+    {k: "tur", s: "Müzik türü", t: "metin", ph: "Örnek: akustik pop, arabesk, rap"},
+    {k: "dil", s: "Dil", t: "secim", o: ["Türkçe", "İngilizce", "Sözsüz"]},
+    {k: "konu", s: "Konu ve duygu", t: "uzun", ph: "Örnek: eşimin doğum günü, 12. evlilik yılımız, neşeli. Kendi sözün varsa buraya yapıştır."}
+  ],
+  sablon: a => a.dil === "Sözsüz" ? `Bir müzik yapay zekasına yazılacak stil isteği hazırla.
+
+Ne için: ${a.ne || "video arka planı"}
+Tür: ${a.tur || "[tür]"}
+Duygu: ${a.konu || "[duygu]"}
+
+Bana İngilizce, en fazla 120 karakterlik bir stil satırı yaz (tür, tempo, enstrümanlar, duygu). Sonra aynı fikrin 2 farklı versiyonunu öner.` : `Sen bir şarkı sözü yazarısın.
+
+Ne için: ${a.ne || "[amaç]"}
+Tür: ${a.tur || "[tür]"}
+Dil: ${a.dil || "Türkçe"}
+Konu ve duygu: ${a.konu || "[konu]"}
+
+Görev:
+1. ${a.ne === "Kendi şarkı sözüm var" ? "Yukarıdaki sözlerimi koru; sadece ölçüye oturmayan yerleri düzelt ve neyi değiştirdiğini söyle." : "Kısa bir şarkı sözü yaz: [Verse], [Chorus], [Verse], [Chorus], [Outro] etiketleriyle."}
+2. Nakarat kolay akılda kalsın, satırlar kısa olsun.
+3. ${a.ne === "İşletmem için jingle" ? "İşletme adı nakaratta en az iki kez geçsin; toplam süre 30 saniyeyi geçmesin." : "Kişisel detaylar için [isim] gibi boşluklar bırak."}
+4. Sonunda, müzik aracına yazılacak İngilizce stil satırını ver (en fazla 120 karakter).
+
+Ünlü bir sanatçının sözlerini veya sesini taklit etme.`,
+  araclar: [
+    {ad: "Suno", not: "Ücretsiz planda her gün 50 kredi; günde yaklaşık 10 şarkı. Ticari kullanım hakkı yok, indirme sınırlı; link ile paylaşılabilir."},
+    {ad: "ChatGPT, Gemini veya Claude", not: "Sözleri ve stil satırını hazırlamak için."}
+  ],
+  adim: {
+    "Geliştir": ["Beğendiğin şarkının sadece bir kısmını değiştir.", "Nakaratı daha neşeli yap ama aynı melodi ve tarz kalsın.", "Sözleri sen yaz, yapay zeka düzeltsin; şarkı daha 'senin' olur.", ""],
+    "Dağıt": ["Ücretsiz planda yapılan şarkılar kişisel kullanım içindir; link ile paylaşabilirsin.", "", "Spotify gibi yerlere koymak veya para kazanmak istiyorsan şarkıyı ücretli planda üretmen gerekir. Sonradan abone olmak eski şarkıları kapsamaz.", ""],
+    "Pazarla": ["Hediye şarkı anını videoya çek; bu tür içerikler duygusal olduğu için çok paylaşılıyor.", ""]
+  },
+  satilan: "Yapay zeka müzik kursları ve 'şarkı üretip Spotify'dan kazan' vaatleri. Bu kategori için fiyat verisi henüz derlemedik.",
+  bedava: "Suno'nun günlük ücretsiz kredileri ve sihirbazdaki söz isteği; kişisel kullanım için yeterli.",
+  gercek: ["Ücretsiz planda üretilen şarkıları ticari kullanamazsın.", "Telifli şarkı sözlerini yapıştırmak ve ünlü seslerini taklit etmek hak ihlalidir."],
+  kaynak: ["suno", "sunoplan", "sunoup"]
+},
+{
+  id: "esnaf", n: "10", ad: "Esnaf: logo, tanıtım, reklam", oda: "Vitrin",
+  kisa: "Türkiye'de yapay zeka kullanan işletmelerin yarısı onu pazarlama ve satış için kullanıyor. Küçük esnaf da aynı işi bedava yapabilir.",
+  sorular: [
+    {k: "isletme", s: "İşletmen", t: "metin", ph: "Örnek: Bahçem Peyzaj, bahçe düzenleme"},
+    {k: "ne", s: "Ne lazım?", t: "secim", o: ["Logo", "Google Haritalar açıklaması", "Instagram tanıtım gönderisi", "Kampanya metni", "WhatsApp hazır cevaplar", "Müşteri yorumuna cevap"]},
+    {k: "yer", s: "Şehir veya semt", t: "metin", ph: "Örnek: İstanbul, Beykoz"},
+    {k: "fark", s: "Seni rakiplerinden ayıran ne?", t: "metin", ph: "Örnek: ücretsiz keşif, 2 yıl bakım garantisi"}
+  ],
+  sablon: a => {
+    if (a.ne === "Logo") return `Şu işletme için logo tasarla: ${a.isletme || "[işletme adı ve işi]"}.
+Logoda işletme adı okunaklı yazsın.
+Sade, düz renkli, en fazla 2 renk. Küçük boyutta da anlaşılır olsun.
+Simge olarak işi anlatan tek ve basit bir şekil kullan.
+Beyaz arka plan. 4 farklı seçenek göster.`;
+    const gorev = {
+      "Google Haritalar açıklaması": "Google İşletme Profili için 750 karakteri geçmeyen bir açıklama yaz. Semti ve sunduğum hizmetleri doğal şekilde geçir.",
+      "Instagram tanıtım gönderisi": "Bir tanıtım gönderisi için görsel fikri ve açıklama yaz. İlk cümle merak uyandırsın, sonda tek bir çağrı (WhatsApp'tan yazın gibi) olsun.",
+      "Kampanya metni": "Bir kampanya için kısa metin yaz: tek teklif, son tarih, nasıl yararlanılacağı. Abartılı vaat kullanma.",
+      "WhatsApp hazır cevaplar": "Müşterilerin en sık sorduğu 8 soruya (fiyat, adres, çalışma saatleri, randevu gibi) kısa ve samimi hazır cevaplar yaz. Fiyatı bilmediğin yere [fiyat] yaz.",
+      "Müşteri yorumuna cevap": "Aşağıya yapıştıracağım müşteri yorumuna cevap yaz. Olumsuzsa savunmaya geçme; özür, çözüm ve iletişim yolu sun."
+    }[a.ne] || "Bir tanıtım metni yaz.";
+    return `Sen küçük işletmelere çalışan bir reklam metni yazarısın.
+
+İşletme: ${a.isletme || "[işletme]"}
+Yer: ${a.yer || "[şehir/semt]"}
+Farkımız: ${a.fark || "[fark]"}
+
+Görev: ${gorev}
+
+Kurallar:
+1. Sade Türkçe, kısa cümleler.
+2. Rakam, fiyat veya garanti uydurma; bilmediğin yere [köşeli parantez] koy.
+3. 2 farklı versiyon ver.`;
+  },
+  araclar: [
+    {ad: "Ideogram", not: "Logoda okunaklı yazı için en iyi ücretsiz seçenek. Günlük limitli."},
+    {ad: "Canva ücretsiz", not: "Logoyu, gönderiyi ve menüyü düzenlemek için."},
+    {ad: "Google İşletme Profili", not: "Ücretsiz. Haritalarda görünmenin ilk adımı; açıklamayı buraya yapıştır."},
+    {ad: "ChatGPT, Gemini veya Claude", not: "Metinler ve hazır cevaplar için."}
+  ],
+  adim: {
+    "Geliştir": ["Beğendiğin logoyu sadeleştirt.", "Bu logoyu daha sade yap, yazıyı kalınlaştır, simgeyi küçült. Başka bir şeyi değiştirme.", "Yorumları topla.", "Memnun müşteriye gönderilecek, yorum isteyen kibar ve kısa bir WhatsApp mesajı yaz."],
+    "Dağıt": ["Aynı açıklama ve logoyu Google Haritalar, WhatsApp Business ve Instagram'da kullan; her yerde aynı isim ve telefon olsun.", "", "Kampanyayı mevcut müşterilerine WhatsApp'tan duyur.", ""],
+    "Pazarla": ["Ayda bir kampanya, haftada bir önce/sonra paylaşımı.", "Önümüzdeki 3 ay için mevsime uygun 3 kampanya fikri ve her biri için kısa metin yaz."]
+  },
+  satilan: "Türkçe eğitim pazar yerlerinde 'müşterinin sana gelmesini sağlayan strateji', 'landing page hazırlama' gibi modüller tanesi 500 TL (Kasım 2026'da incelendi).",
+  bedava: "Ideogram, Canva, Google İşletme Profili ve sihirbazdaki metin istekleri.",
+  gercek: ["Logo başka bir markaya benziyorsa sorun çıkar; tescil düşünüyorsan önce TÜRKPATENT'te benzer marka var mı bak.", "Sahte müşteri yorumu yazdırma; platformlar siler ve güveni bitirir."],
+  kaynak: ["tuik"]
+}
+];
+
+const REALITY = [
+  {h: "Yüzsüz, seri üretim YouTube kanalı", v: "Para kazanmaz", p: "YouTube şablonla üretilmiş, tekrarlayan içeriğe ve hassas konuları anlatan yapay zeka karakterlerine para ödemiyor. Kanal açmak yasak değil; seri üretim gelir getirmiyor.", s: ["ytpolicy", "ytnews"]},
+  {h: "Yapay zekaya kitap yazdırıp Amazon'da satmak", v: "Sınırlı", p: "Amazon KDP her kitap formatı için haftada en fazla 2 yeni kitaba izin veriyor ve yapay zeka kullanımını beyan etmeyi zorunlu tutuyor. Beyan etmeyenlerin kitapları kaldırılabiliyor.", s: ["kdp", "kdpd"], mid: true},
+  {h: "Prompt paketi satmak", v: "Doymuş pazar", p: "Yüz binlerce paket satışta ve fiyatlar birkaç dolara düştü. Bunu hâlâ pasif gelir diye anlatan kanallar parayı çoğunlukla 'prompt paketi nasıl satılır' kursundan kazanıyor.", s: ["court", "prompts"]},
+  {h: "Ücretsiz yapay zeka müziğinden para", v: "Olmaz", p: "Suno'nun ücretsiz planında üretilen şarkılar ticari kullanılamıyor. Sonradan abone olmak eski şarkıları kapsamıyor.", s: ["suno", "sunoup"]},
+  {h: "'Yapay zeka ile ayda X dolar' kursları", v: "Kanıt iste", p: "Sorulacak soru: anlatılan gelir öğretilen işten mi, kurs satışından mı? Çoğunda ikincisi.", s: ["scamlesson"]},
+  {h: "Yapay zeka ile gerçek iş: hizmet vermek", v: "İşe yarar", p: "Esnafa metin, görsel, video üretmek veya kendi işinde zaman kazanmak gerçek değer üretir. Yavaştır, emek ister, ama kurs gerektirmez.", s: ["tuik"], mid: true}
+];
+
+const FLAGS = [
+  "Kazancı öğrettiği işten mi, kurs satmaktan mı?",
+  "Gösterdiği sonuçları bağımsız bir yerden kontrol edebiliyor musun?",
+  "İade şartları satın almadan önce yazılı mı?",
+  "'Son 3 kişi', 'bu gece bitiyor' gibi baskı var mı?",
+  "Tek seferlik mi, yoksa sonradan tekrar çekilen bir abonelik mi?",
+  "Aynı bilgi bu sitede veya aracın kendi sayfasında bedava var mı?"
+];
+
+const LOG = [
+  {d: "27 Kasım 2026", t: "İlk sürüm: 10 kategori. Ücretsiz limitler Flow, Kling, Google Vids, Gemini, Suno ve NotebookLM'in kendi sayfalarından ve güncel karşılaştırmalardan kontrol edildi."},
+  {d: "27 Kasım 2026", t: "Kategoriler kullanım araştırmalarına ve Türkiye'deki arama eğilimlerine göre seçildi; kurs pazarı ve Şikayetvar şikayetleri incelendi."},
+  {d: "Sırada", t: "CV ve müzik kursu fiyatları, Kling limitinin yeniden kontrolü, sizden gelen kategori istekleri."}
+];
+
+const FBTYPES = ["İstek", "Şikayet", "Yeni kategori", "Yanlış bilgi", "Kurs vaadi bildir"];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+const KEY = "acikofis-v1";
+let store = {p: {}, a: {}, reality: false, fb: false};
+try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const ROOMS = CATS.map(c => ({id: c.id, n: c.n, ad: c.ad})).concat([{id: "gercek", n: "!", ad: "Gerçek kontrolü"}, {id: "iletisim", n: "?", ad: "Posta kutusu"}]);
+const prog = id => {
+  if (id === "gercek") return store.reality ? 5 : 0;
+  if (id === "iletisim") return store.fb ? 5 : 0;
+  return (store.p[id] || []).length;
+};
+
+let cur = CATS[0].id;
+let tab = 0;
+
+const C = 22, K = 0.866;
+const iso = (x, y, z) => [((x - y) * C * K).toFixed(1), ((x + y) * C * 0.5 - (z || 0) * C).toFixed(1)];
+const pts = arr => arr.map(p => iso(p[0], p[1], p[2]).join(",")).join(" ");
+
+function drawPlan() {
+  const cols = 4, size = 4, H = 1.4;
+  let out = "";
+  const order = ROOMS.map((r, i) => ({r, i, c: i % cols, w: Math.floor(i / cols)})).sort((a, b) => (a.c + a.w) - (b.c + b.w));
+  for (const o of order) {
+    const x0 = o.c * size, y0 = o.w * size, st = prog(o.r.id), sel = o.r.id === cur;
+    const a = .2, b = size - .2;
+    let g = "";
+    const floor = pts([[x0 + a, y0 + a], [x0 + b, y0 + a], [x0 + b, y0 + b], [x0 + a, y0 + b]]);
+    g += `<polygon class="fl" points="${floor}" fill="${st >= 5 ? "rgba(255,194,26,.28)" : st >= 1 ? "rgba(207,224,255,.13)" : "none"}" stroke="#9cc2ff" stroke-width="1.2" ${st === 0 ? 'stroke-dasharray="4 4"' : ""}/>`;
+    if (st >= 2) {
+      g += `<polygon points="${pts([[x0 + a, y0 + a, 0], [x0 + b, y0 + a, 0], [x0 + b, y0 + a, H], [x0 + a, y0 + a, H]])}" fill="rgba(207,224,255,.22)" stroke="#cfe0ff" stroke-width="1"/>`;
+      g += `<polygon points="${pts([[x0 + a, y0 + a, 0], [x0 + a, y0 + b, 0], [x0 + a, y0 + b, H], [x0 + a, y0 + a, H]])}" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="1"/>`;
+    }
+    if (st >= 3) {
+      const dx = x0 + 1.4, dy = y0 + 1.3, dw = 1.4, dd = .8, dh = .45;
+      g += `<polygon points="${pts([[dx, dy + dd, 0], [dx + dw, dy + dd, 0], [dx + dw, dy + dd, dh], [dx, dy + dd, dh]])}" fill="#7aa6e0"/>`;
+      g += `<polygon points="${pts([[dx + dw, dy, 0], [dx + dw, dy + dd, 0], [dx + dw, dy + dd, dh], [dx + dw, dy, dh]])}" fill="#5b88c6"/>`;
+      g += `<polygon points="${pts([[dx, dy, dh], [dx + dw, dy, dh], [dx + dw, dy + dd, dh], [dx, dy + dd, dh]])}" fill="#dbe8ff"/>`;
+      const sc = iso(dx + .7, dy + .35, dh + .35);
+      g += `<rect x="${sc[0] - 7}" y="${sc[1] - 6}" width="14" height="10" rx="1.5" fill="${st >= 5 ? "#ffc21a" : "#2b4f80"}"/>`;
+    }
+    if (st >= 4) {
+      const hp = iso(x0 + 2.1, y0 + 2.75, 1.05), bp = iso(x0 + 2.1, y0 + 2.75, .5);
+      g += `<ellipse cx="${bp[0]}" cy="${bp[1]}" rx="7" ry="10" fill="#cfe0ff"/><circle cx="${hp[0]}" cy="${hp[1]}" r="5.5" fill="#ffffff"/>`;
+    }
+    if (st >= 5) {
+      const lp = iso(x0 + 2, y0 + 2, H + .6);
+      g += `<circle class="glow" cx="${lp[0]}" cy="${lp[1]}" r="16" fill="rgba(255,194,26,.25)"/><circle cx="${lp[0]}" cy="${lp[1]}" r="5" fill="#ffc21a"/>`;
+    }
+    const lb = iso(x0 + 3.1, y0 + 3.1, 0);
+    g += `<circle cx="${lb[0]}" cy="${lb[1]}" r="16" fill="${st >= 5 ? "#ffc21a" : "#0b2747"}" stroke="${sel ? "#ffc21a" : "#9cc2ff"}" stroke-width="${sel ? 2.5 : 1.2}"/>`;
+    g += `<text x="${lb[0]}" y="${+lb[1] + 7}" text-anchor="middle" font-family="Archivo Narrow, sans-serif" font-weight="700" font-size="19" fill="${st >= 5 ? "#0b2747" : "#ffffff"}">${esc(o.r.n)}</text>`;
+    out += `<g class="room${sel ? " sel" : ""}" data-id="${esc(o.r.id)}" tabindex="0" role="button" aria-label="${esc(o.r.ad)}, ${st} / 5">${g}</g>`;
+  }
+  const minX = -12 * C * K - 10, maxX = 16 * C * K + 10, minY = -H * C - 30, maxY = 28 * C * .5 + 12;
+  $("plan").innerHTML = `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ofis planı">${out}</svg>`;
+  let total = 0;
+  ROOMS.forEach(r => total += prog(r.id));
+  $("meterN").textContent = total;
+}
+
+function drawRoomList() {
+  $("roomList").innerHTML = ROOMS.map(r => {
+    const st = prog(r.id);
+    return `<li class="${st >= 5 ? "done" : ""}"><button type="button" data-id="${esc(r.id)}" ${r.id === cur ? 'aria-current="true"' : ""}><span class="n">${esc(r.n)}</span><span>${esc(r.ad)}</span></button></li>`;
+  }).join("");
+}
+
+function mark(id, step, on) {
+  const arr = new Set(store.p[id] || []);
+  if (on) arr.add(step); else arr.delete(step);
+  store.p[id] = [...arr];
+  save();
+  drawPlan(); drawRoomList(); drawTabs();
+}
+
+function cat() { return CATS.find(c => c.id === cur); }
+function ans() { return store.a[cur] || (store.a[cur] = {}); }
+
+function drawTabs() {
+  const done = new Set(store.p[cur] || []);
+  $("tabs").innerHTML = STEPS.map((s, i) => `<button type="button" role="tab" id="tab${i}" aria-selected="${i === tab}" class="${done.has(i) ? "on" : ""}" data-t="${i}"><span class="ck"></span>${i + 1}. ${s}</button>`).join("");
+}
+
+function fieldHtml(q, a) {
+  const v = a[q.k] || "";
+  if (q.t === "secim") return `<div class="field"><label>${esc(q.s)}</label><div class="chips">${q.o.map((o, j) => `<label><input type="radio" name="q_${q.k}" id="q_${q.k}_${j}" value="${esc(o)}" ${v === o ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div></div>`;
+  if (q.t === "uzun") return `<div class="field"><label for="q_${q.k}">${esc(q.s)}</label><textarea id="q_${q.k}" data-k="${q.k}" placeholder="${esc(q.ph || "")}">${esc(v)}</textarea></div>`;
+  return `<div class="field"><label for="q_${q.k}">${esc(q.s)}</label><input type="text" id="q_${q.k}" data-k="${q.k}" value="${esc(v)}" placeholder="${esc(q.ph || "")}"></div>`;
+}
+
+function stepList(items) {
+  let h = "<ol class='steps'>";
+  for (let i = 0; i < items.length; i += 2) {
+    if (!items[i]) continue;
+    h += `<li>${esc(items[i])}${items[i + 1] ? `<span class="ex">${esc(items[i + 1])}</span>` : ""}</li>`;
+  }
+  return h + "</ol>";
+}
+
+function drawPane() {
+  const c = cat(), a = ans(), done = new Set(store.p[cur] || []);
+  let h = "";
+  if (tab === 0) {
+    h = `<p class="note">Kafandakini birkaç soruyla toparla. Cevaplar sadece senin tarayıcında kalır.</p>
+      <form id="wiz">${c.sorular.map(q => fieldHtml(q, a)).join("")}
+      <div class="row"><button class="btn" type="submit">İsteğimi hazırla</button></div></form>`;
+  } else if (tab === 1) {
+    h = `<div class="cols"><div>
+      <label for="promptOut" style="font-weight:700;display:block;margin-bottom:6px">Hazır isteğin <small class="note">(üzerinde değişiklik yapabilirsin)</small></label>
+      <textarea id="promptOut" class="prompt">${esc(c.sablon(a))}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="copyBtn">Kopyala</button><span class="note" id="copyMsg" role="status"></span></div>
+      </div><div><h3 style="margin-bottom:10px">Nereye yapıştıracaksın?</h3>
+      <ul class="tools">${c.araclar.map(t => `<li><b>${esc(t.ad)}</b><span>${esc(t.not)}</span></li>`).join("")}</ul>
+      <p class="note" style="margin-top:10px">Limitler ${D} itibarıyla. Değiştiyse aşağıdan bildir.</p></div></div>`;
+  } else {
+    const name = STEPS[tab];
+    h = stepList(c.adim[name] || []) + `<label class="did"><input type="checkbox" id="didStep" ${done.has(tab) ? "checked" : ""}> Bu adımı yaptım</label>`;
+  }
+  $("pane").innerHTML = h;
+  $("pane").setAttribute("role", "tabpanel");
+  $("pane").setAttribute("aria-labelledby", "tab" + tab);
+}
+
+function drawDetail() {
+  const c = cat();
+  $("dTitle").textContent = c.n + ". " + c.ad;
+  $("dSub").textContent = c.kisa;
+  $("vs").innerHTML = `<div class="sold"><h3>Bunu satıyorlar</h3><p>${esc(c.satilan)}</p></div><div class="free"><h3>Bedava yolu</h3><p>${esc(c.bedava)}</p></div>`;
+  $("truth").innerHTML = `<h3>Dikkat</h3><ul>${c.gercek.map(g => `<li>${esc(g)}</li>`).join("")}</ul>`;
+  const srcs = c.kaynak.map(k => S[k]).filter(Boolean);
+  $("src").innerHTML = srcs.length ? "Kaynaklar (" + D + "): " + srcs.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(" · ") : "Bu bölümdeki fiyatlar pazar yeri ilanlarından derlendi; kurs adı vermemek için bağlantı paylaşmıyoruz.";
+  drawTabs(); drawPane();
+}
+
+function select(id, scroll) {
+  if (id === "gercek" || id === "iletisim") {
+    $(id).scrollIntoView({behavior: "smooth"});
+    return;
+  }
+  cur = id; tab = 0;
+  drawPlan(); drawRoomList(); drawDetail();
+  if (scroll) $("oda").scrollIntoView({behavior: "smooth"});
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+}
+
+$("plan").addEventListener("click", e => { const g = e.target.closest(".room"); if (g) select(g.dataset.id, true); });
+$("plan").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const g = e.target.closest(".room"); if (g) { e.preventDefault(); select(g.dataset.id, true); } } });
+$("roomList").addEventListener("click", e => { const b = e.target.closest("button"); if (b) select(b.dataset.id, true); });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tab = +b.dataset.t; drawTabs(); drawPane(); } });
+$("tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  tab = (tab + (e.key === "ArrowRight" ? 1 : 4)) % 5; drawTabs(); drawPane(); $("tab" + tab).focus();
+});
+
+$("pane").addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.k) { ans()[el.dataset.k] = el.value; save(); }
+  if (el.type === "radio") { ans()[el.name.slice(2)] = el.value; save(); }
+});
+$("pane").addEventListener("change", e => {
+  if (e.target.type === "radio") { ans()[e.target.name.slice(2)] = e.target.value; save(); }
+  if (e.target.id === "didStep") mark(cur, tab, e.target.checked);
+});
+$("pane").addEventListener("submit", e => {
+  e.preventDefault();
+  mark(cur, 0, true);
+  tab = 1; drawTabs(); drawPane();
+  $("pane").scrollIntoView({behavior: "smooth", block: "start"});
+});
+$("pane").addEventListener("click", async e => {
+  if (e.target.id !== "copyBtn") return;
+  const ta = $("promptOut");
+  let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (err) {
+    try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+  }
+  $("copyMsg").textContent = ok ? "Kopyalandı. Şimdi aşağıdaki araçlardan birine yapıştır." : "Kopyalanamadı; metni seçip elle kopyala.";
+  if (ok) mark(cur, 1, true);
+});
+
+$("resetRoom").addEventListener("click", () => { store.p[cur] = []; store.a[cur] = {}; save(); tab = 0; drawPlan(); drawRoomList(); drawDetail(); });
+
+$("realityGrid").innerHTML = REALITY.map(r => `<div class="card"><span class="verdict${r.mid ? " mid" : ""}">${esc(r.v)}</span><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s.map(k => S[k] ? `<a href="${esc(S[k].u)}" target="_blank" rel="noopener">${esc(S[k].t)}</a>` : "").join("<br>")}</div>`).join("");
+$("flagList").innerHTML = FLAGS.map(f => `<li>${esc(f)}</li>`).join("");
+$("realityDone").checked = !!store.reality;
+$("realityDone").addEventListener("change", e => { store.reality = e.target.checked; save(); drawPlan(); drawRoomList(); });
+
+$("log").innerHTML = LOG.map(l => `<li><time>${esc(l.d)}</time><br>${esc(l.t)}</li>`).join("");
+$("fbType").innerHTML = FBTYPES.map((t, i) => `<label><input type="radio" name="fbt" id="fbt${i}" value="${esc(t)}" ${i === 0 ? "checked" : ""}><span>${esc(t)}</span></label>`).join("");
+
+$("fb").addEventListener("submit", async e => {
+  e.preventDefault();
+  const out = $("fbMsgOut");
+  const msg = $("fbMsg").value.trim();
+  const type = (document.querySelector("input[name=fbt]:checked") || {}).value || "İstek";
+  const contact = $("fbContact").value.trim();
+  out.classList.add("show");
+  if (msg.length < 5) { out.textContent = "Mesajını biraz daha açar mısın?"; return; }
+  const row = {tur: type, mesaj: msg.slice(0, 4000), iletisim: contact.slice(0, 200), kategori: cur};
+  if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
+    try {
+      const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/" + CONFIG.table, {method: "POST", headers: {"apikey": CONFIG.supabaseAnonKey, "Authorization": "Bearer " + CONFIG.supabaseAnonKey, "Content-Type": "application/json", "Prefer": "return=minimal"}, body: JSON.stringify(row)});
+      if (r.ok) { out.textContent = "Aldık, teşekkürler. Doğrulandığında günlükte göreceksin."; $("fbMsg").value = ""; store.fb = true; save(); drawPlan(); drawRoomList(); return; }
+    } catch (err) {}
+  }
+  const text = `[Açık Ofis] ${type}\n${msg}${contact ? "\nİletişim: " + contact : ""}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {}
+  out.textContent = ok ? "Mesajın kopyalandı. Bu sitenin paylaşıldığı Instagram hesabına DM olarak yapıştırıp gönder; oradan okuyoruz." : "Mesajı kopyalayıp bu sitenin paylaşıldığı Instagram hesabına DM olarak gönder.";
+  if (ok) { store.fb = true; save(); drawPlan(); drawRoomList(); }
+});
+
+const start = location.hash.slice(1);
+if (CATS.some(c => c.id === start)) cur = start;
+drawPlan(); drawRoomList(); drawDetail();
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (CATS.some(c => c.id === h) && h !== cur) select(h, true); });
+}
+</script>
+</body>
+</html>
