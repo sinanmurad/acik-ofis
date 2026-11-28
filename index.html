@@ -134,13 +134,13 @@ footer{color:var(--muted);font-size:14px}
   <div class="wrap hero-grid">
     <div>
       <h1>Yapay zekaya ne yaptırmak istiyorsun?</h1>
-      <p>Seç, 3 soruyu cevapla, hazır isteği kopyala. Ücretsiz bir yapay zekaya yapıştır. Bu kadar.</p>
+      <p>Seç, birkaç soruyu cevapla, hazır isteği kopyala. Ücretsiz bir yapay zekaya yapıştır. Bu kadar.</p>
       <ol class="steps3"><li><b>1</b>Seç</li><li><b>2</b>Kopyala</li><li><b>3</b>Yapıştır, gönder</li></ol>
     </div>
     <div class="phone" aria-hidden="true">
       <div class="sc s1"><div class="ln" style="width:70%"></div><div class="tiles"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="finger"></div></div>
       <div class="sc s2"><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div><div class="cbtn">Kopyala<span>Kopyalandı</span></div></div>
-      <div class="sc s3"><div class="bub me">Sen bir İK uzmanısın. CV hazırlamama yardım et...</div><div class="bub ai">Tabii! Önce 5 soru sorayım: 1) Hangi pozisyon...</div></div>
+      <div class="sc s3"><div class="bub me">Sen bir İK uzmanısın. CV hazırlamama yardım et...</div><div class="bub ai">İşte CV'n: Ad Soyad, Muhasebe Asistanı...</div></div>
       <div class="cap" id="cap">Seç · Kopyala · Yapıştır</div>
     </div>
   </div>
@@ -245,6 +245,11 @@ footer{color:var(--muted);font-size:14px}
 const CONFIG = {supabaseUrl: "", supabaseAnonKey: "", table: "geri_bildirim"};
 const STEPS = ["Toparla", "Sor", "Geliştir", "Dağıt", "Pazarla"];
 const D = "Kas 2026";
+const HIZLI = `Çalışma şekli:
+- Soru sormadan hemen sonucu ver. Eksik bilgi varsa makul bir varsayım yap; en sonda "Varsayımlarım" başlığıyla en fazla 3 madde yaz.
+- Giriş cümlesi, tekrar ve uzun açıklama yazma. Kısa ve net ol.
+- Rakam ve hesap varsa her toplamı ikinci kez kontrol et.
+- En sonda tek satırla sor: "Değiştirmemi istediğin bir şey var mı?"`;
 const S = {
   firstpage: {t: "First Page Sage, kişisel yapay zeka içerik istatistikleri 2026", u: "https://firstpagesage.com/seo-blog/ai-content-creation-statistics-report/"},
   openai: {t: "OpenAI: İnsanlar ChatGPT'yi nasıl kullanıyor", u: "https://openai.com/index/how-people-are-using-chatgpt/"},
@@ -287,7 +292,7 @@ const CATS = [
 
 Görev: ${a.poz || "[pozisyon]"} pozisyonu için CV hazırlamama yardım et.
 Deneyimim: ${a.den || "belirtmedim"}.
-${a.elde === "Eski CV'm var" ? "Bu mesajın altına eski CV'mi yapıştıracağım; onu yeniden yaz." : a.elde === "LinkedIn profilim var" ? "Bu mesajın altına LinkedIn profilimdeki bilgileri yapıştıracağım." : "Henüz CV'm yok; bilgilerimi bana tek tek sorarak topla."}
+${a.elde === "Eski CV'm var" ? "Eski CV'm bu mesajın en altında; onu yeniden yaz." : a.elde === "LinkedIn profilim var" ? "LinkedIn profilimdeki bilgiler bu mesajın en altında." : "Henüz CV'm yok."}
 ${a.ilan ? "Başvurduğum ilan:\n" + a.ilan + "\n" : ""}
 Kurallar:
 1. Uydurma bilgi, beceri veya rakam ekleme. Emin olmadığın yerde bana sor.
@@ -296,7 +301,7 @@ Kurallar:
 4. En fazla 1 sayfa.
 5. Sonunda, ilanın istediği ama bende olmayan şeyleri ayrıca listele.
 
-Başlamadan önce bana en fazla 5 soru sor. Cevaplarımdan sonra CV'yi ${a.dil || "Türkçe"} yaz.`,
+${a.elde === "Hiçbir şey yok" ? "Önce bana doldurmam için kısa bir form ver (ad, iletişim, eğitim, iş deneyimleri, beceriler). Ben tek mesajda doldurunca CV'yi " + (a.dil || "Türkçe") + " yaz; başka soru sorma, eksik yeri boş bırak." : "CV'yi " + (a.dil || "Türkçe") + " yaz.\n\n" + HIZLI + "\n\n" + (a.elde === "Eski CV'm var" ? "Eski CV'm:" : "LinkedIn bilgilerim:") + "\n[BURAYA YAPIŞTIR]"}`,
   araclar: [
     {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümleri bu iş için yeterli. Günlük mesaj limiti var ama tek CV'ye yeter."},
     {ad: "Google Dokümanlar veya Canva", not: "Ücretsiz CV şablonları. Yapay zekanın yazdığı metni buraya yerleştirip PDF al."}
@@ -355,7 +360,7 @@ Kurallar:
 2. Tarih, sipariş numarası, kanun maddesi gibi bilgileri uydurma. Bilmediğin yere [köşeli parantez] koy.
 3. ${a.tur === "Şikayet metni" ? "Olayı tarih sırasıyla anlat ve sonunda ne talep ettiğimi açıkça yaz." : a.tur === "Dilekçe" ? "Resmi dilekçe düzenini kullan: başlık, konu, açıklama, talep, tarih ve imza yeri." : a.tur === "Sosyal medya yazısı" ? "İlk cümle merak uyandırsın; sonda tek bir çağrı olsun." : "Konu satırı da öner."}
 
-Önce bana eksik bilgiler için en fazla 3 soru sor, sonra yaz.`;
+${HIZLI}`;
   },
   araclar: [
     {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümler yeterli. Uzun bir metin için yeni sohbet aç; konu karışmaz."}
@@ -387,8 +392,8 @@ Amacım: ${a.amac || "genel"}
 Günde ayırabileceğim süre: ${a.sure || "30 dakika"}
 
 Şöyle ilerle:
-1. Önce 3 kısa soruyla gerçek seviyemi ölç.
-2. Bana 2 haftalık, günlük süreme uyan bir plan çıkar.
+1. Bana 2 haftalık, günlük süreme uyan kısa bir plan çıkar (tablo).
+2. Hemen 1. derse başla.
 3. Her derste konuyu basitçe anlat, bir örnek ver, sonra bana bir soru sor ve cevabımı bekle. Cevabı hemen söyleme.
 4. Yanlış yaptıklarımı not et ve sonraki derslerde tekrar sor.
 ${a.amac === "Konuşma pratiği" ? "5. Benimle İngilizce sohbet et. Hatalarımı mesajının sonunda kısaca düzelt, sohbeti bölme.\n" : ""}${a.amac === "Sınav" ? "5. Sınavda çıkan soru tiplerine benzer sorular sor ve çözümü adım adım göster.\n" : ""}
@@ -469,7 +474,7 @@ Kurallar:
 2. ${a.konu === "Alışverişte karşılaştırma" ? "Ürünleri fiyat, garanti, kullanıcı şikayetleri ve bana uygunluk açısından karşılaştır. Fiyatların güncel olmayabileceğini belirt ve her biri için kontrol edebileceğim kaynak göster." : a.konu === "Seyahat planı" ? "Günleri saat aralıklarıyla planla, yol sürelerini gerçekçi tut, her gün bir boşluk bırak." : a.konu === "Aylık bütçe" ? "Gelir ve giderleri kategorilere ayır, kısabileceğim 3 kalemi öner. Yatırım tavsiyesi verme." : "Gerçekçi ol; bir güne en fazla 3 büyük iş koy."}
 3. Bilmediğin fiyat, saat veya adresi uydurma; "kontrol et" diye işaretle.
 
-Başlamadan bana en fazla 3 soru sor.`,
+${HIZLI}`,
   araclar: [
     {ad: "ChatGPT, Gemini veya Claude", not: "Ücretsiz sürümler yeterli. Güncel fiyatlar için web araması yapan modu kullan ve linklere kendin tıkla."},
     {ad: "Google E-Tablolar", not: "Ücretsiz. Tabloyu buraya yapıştır, her ay üzerine yaz."}
@@ -509,7 +514,7 @@ Görev:
 4. ${a.tur === "Reels veya Shorts" ? "İlk sahne ilk 2 saniyede dikkat çekmeli; dikey 9:16." : a.tur === "Ürün tanıtımı" ? "Son sahnede ürün net görünsün ve ekrana yazı için boşluk kalsın." : "Sahneler arasında akış olsun."}
 5. Sonunda ekrana yazılacak kısa metinleri ve uygun müzik tarzını öner.
 
-Başlamadan önce eksik bilgi varsa en fazla 3 soru sor.`;
+${HIZLI}`;
   },
   araclar: [
     {ad: "Google Flow (Veo)", not: "Abonelik olmadan günde 50 kredi; yaklaşık 5 kısa klip. Ücretsiz kalitenin en iyisi."},
@@ -551,7 +556,7 @@ Kurallar:
 2. Takipçi satın alma, otomatik beğeni veya takip botu önerme.
 3. ${a.tip === "Yüzsüz sayfa" ? "Yüz göstermeden yapılabilecek formatlar öner ama her içerikte benim yorumum veya deneyimim olsun." : "Benim yüzümün veya sesimin olduğu içeriklere yer ver; güven onlardan gelir."}
 
-Başlamadan önce hesabım hakkında bana 5 soru sor.`,
+${HIZLI}`,
   araclar: [
     {ad: "ChatGPT, Gemini veya Claude", not: "Plan, kanca cümleleri ve açıklamalar için ücretsiz sürümler yeterli."},
     {ad: "Stüdyo ve Kurgu odaları", not: "Görsel ve video için 4. ve 6. odadaki ücretsiz araçlar."},
@@ -591,7 +596,9 @@ Görev:
 
 Kurallar:
 - Aynı kalıbı tekrar eden, şablonla seri üretilmiş içerik önerme; YouTube buna para ödemiyor.
-- Bilmediğin bilgiyi uydurma; haberlerde kaynak göstermemi hatırlat.`,
+- Bilmediğin bilgiyi uydurma; haberlerde kaynak göstermemi hatırlat.
+
+${HIZLI}`,
   araclar: [
     {ad: "ChatGPT, Gemini veya Claude", not: "Fikir, başlık ve senaryo için ücretsiz sürümler yeterli."},
     {ad: "Kurgu odası", not: "Görüntü ve klipler için 6. odadaki ücretsiz video araçları."},
@@ -635,7 +642,7 @@ Görev:
 3. ${a.ne === "İşletmem için jingle" ? "İşletme adı nakaratta en az iki kez geçsin; toplam süre 30 saniyeyi geçmesin." : "Kişisel detaylar için [isim] gibi boşluklar bırak."}
 4. Sonunda, müzik aracına yazılacak İngilizce stil satırını ver (en fazla 120 karakter).
 
-Ünlü bir sanatçının sözlerini veya sesini taklit etme.`,
+Ünlü bir sanatçının sözlerini veya sesini taklit etme. Giriş cümlesi yazma, soru sorma; doğrudan sonucu ver.`,
   araclar: [
     {ad: "Suno", not: "Ücretsiz planda her gün 50 kredi; günde yaklaşık 10 şarkı. Ticari kullanım hakkı yok, indirme sınırlı; link ile paylaşılabilir."},
     {ad: "ChatGPT, Gemini veya Claude", not: "Sözleri ve stil satırını hazırlamak için."}
@@ -682,7 +689,8 @@ Görev: ${gorev}
 Kurallar:
 1. Sade Türkçe, kısa cümleler.
 2. Rakam, fiyat veya garanti uydurma; bilmediğin yere [köşeli parantez] koy.
-3. 2 farklı versiyon ver.`;
+3. 2 farklı versiyon ver.
+4. Giriş cümlesi yazma, doğrudan sonucu ver.`;
   },
   araclar: [
     {ad: "Ideogram", not: "Logoda okunaklı yazı için en iyi ücretsiz seçenek. Günlük limitli."},
@@ -783,7 +791,7 @@ const ASKQ = {
   },
   asistan: a => {
     const m = {
-      "Aylık bütçe": [T2("detay", "Aylık gelirin ve ana giderlerin neler?", "Örnek: maaş 45.000 TL; kira 15.000, market 9.000, faturalar 3.500, taksit 6.000", true), T2("kisit", "Hedefin ne?", "Örnek: ayda 5.000 TL biriktirmek")],
+      "Aylık bütçe": [T2("gelir", "Aylık toplam gelirin ne kadar?", "Örnek: 45.000"), T2("giderler", "Giderlerini yaz, her satıra bir tane", "kira 15.000\nmarket 9.000\nfaturalar 3.500\ntaksit 6.000", true), T2("hedef", "Ayda ne kadar biriktirmek istiyorsun?", "Örnek: 5.000")],
       "Seyahat planı": [T2("detay", "Nereye, kaç gün, kaç kişi?", "Örnek: 3 kişilik aile, Antalya'ya 4 gün, çocuklar 6 ve 9 yaşında", true), T2("butce", "Bütçen ne kadar?", "Örnek: 25.000 TL")],
       "Alışverişte karşılaştırma": [T2("detay", "Ne almak istiyorsun, nerede kullanacaksın?", "Örnek: 4 kişilik aile için bulaşık makinesi", true), T2("butce", "En fazla ne kadar harcayabilirsin?", "Örnek: 20.000 TL")],
       "Haftalık plan ve yapılacaklar": [T2("detay", "Bu hafta neler yapman gerekiyor?", "Örnek: 2 müşteri toplantısı, vergi beyannamesi, veli toplantısı, 3 gün spor", true), T2("kisit", "Ne zamanlar müsaitsin?", "Örnek: hafta içi 18:00'den sonra")],
@@ -827,6 +835,48 @@ const ASKQ = {
     return third ? list.concat([third]) : list;
   }
 };
+
+
+const tl = n => Math.round(n).toLocaleString("tr-TR") + " TL";
+function num(str) {
+  if (!str) return NaN;
+  let t = String(str).toLowerCase().replace(/tl|₺/g, "");
+  const bin = /\bbin\b/.test(t);
+  const m = t.match(/\d[\d.,]*/);
+  if (!m) return NaN;
+  let x = m[0];
+  if (/,\d{1,2}$/.test(x)) x = x.replace(/\./g, "").replace(",", ".");
+  else x = x.replace(/[.,]/g, "");
+  let v = parseFloat(x);
+  if (bin && v < 1000) v *= 1000;
+  return v;
+}
+function butce(a) {
+  const gelir = num(a.gelir);
+  const items = String(a.giderler || "").split(/\n|;|,\s+/).map(l => l.trim()).filter(Boolean).map(l => ({ad: l.replace(/[\d.,]+\s*(bin)?\s*(tl|₺)?/gi, "").replace(/[:\-=]+\s*$/, "").trim() || "gider", v: num(l)})).filter(i => !isNaN(i.v));
+  if (isNaN(gelir) || !items.length) return null;
+  const top = items.reduce((t, i) => t + i.v, 0), kalan = gelir - top, hedef = num(a.hedef);
+  const pct = v => "%" + Math.round(v / gelir * 100);
+  let t = `Sen gerçekçi bir aile bütçesi danışmanısın.
+
+Aşağıdaki rakamları bu site hesapladı. Yeniden toplama, doğru kabul et.
+
+Aylık gelir: ${tl(gelir)}
+Giderler:
+${items.map(i => `- ${i.ad}: ${tl(i.v)} (${pct(i.v)})`).join("\n")}
+Toplam gider: ${tl(top)} (${pct(top)})
+Kalan: ${tl(kalan)}`;
+  if (!isNaN(hedef)) t += `\nBirikim hedefi: ${tl(hedef)}\nHedefe göre durum: ${kalan >= hedef ? "hedef karşılanıyor, " + tl(kalan - hedef) + " fazla" : tl(hedef - kalan) + " eksik"}`;
+  t += `
+
+Görev:
+1. ${!isNaN(hedef) && kalan < hedef ? "Eksik " + tl(hedef - kalan) + "'yi kapatmak için" : "Kalanı daha iyi kullanmak için"} en fazla 3 kalemde, kalem başına kaç TL kısılabileceğini öner. Önerdiğin tasarrufların toplamını da yaz.
+2. Kısa bir aylık plan tablosu ver: kalem, şu an, önerilen.
+3. Yatırım veya kredi tavsiyesi verme.
+
+${HIZLI}`;
+  return {t, ok: true};
+}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const $ = id => document.getElementById(id);
@@ -898,7 +948,12 @@ function result() {
   if (c.id === "esnaf" && ans.ne === "Logo") tool = tool.logo;
   $("rTitle").textContent = c.ad + ": isteğin hazır";
   $("rSub").textContent = "Kopyala, " + tool.t + " açılınca yapıştır ve gönder." + (tool.sonra ? " " + tool.sonra : "");
-  $("prompt").value = c.sablon(ans);
+  let txt = null;
+  if (c.id === "asistan" && ans.konu === "Aylık bütçe") { const b = butce(ans); if (b) txt = b.t; else { ans.detay = "Gelir: " + (ans.gelir || "?") + "\nGiderler:\n" + (ans.giderler || "?"); ans.kisit = ans.hedef ? "ayda " + ans.hedef + " biriktirmek" : ""; } }
+  $("prompt").value = txt || c.sablon(ans);
+  let extra = "";
+  if (c.id === "cv" && ans.elde && ans.elde !== "Hiçbir şey yok") extra = " Göndermeden önce [BURAYA YAPIŞTIR] yazan yere " + (ans.elde === "Eski CV'm var" ? "eski CV'ni" : "LinkedIn bilgilerini") + " yapıştır.";
+  if (extra) $("rSub").textContent += extra;
   $("go").href = tool.u;
   $("go").textContent = "Kopyala ve " + tool.t + "'yi aç";
   $("copyMsg").textContent = "";
