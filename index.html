@@ -824,7 +824,7 @@ ${HIZLI}`;
 
 Hesap türü: ${a.tip || "[tür]"}
 Konu: ${a.konu || "[konu]"}
-Hedef kitle: ${a.kitle || "[kitle]"}
+${a.isim ? (a.tip === "İşletme" ? "İşletme adı ve yer: " : "Adım ve şehrim: ") + a.isim : "Hedef kitle: " + (a.kitle || "[kitle]")}
 Haftada ${a.siklik || "3"} paylaşım yapabilirim.
 
 Görev: Önümüzdeki 1 haftanın paylaşımlarını tamamen hazır ver; sonraki 3 hafta için sadece konu listesi ver.
@@ -843,6 +843,9 @@ Kurallar:
 2. Takipçi satın alma veya bot önerme.
 3. ${a.tip === "Yüzsüz sayfa" ? "Yüzümü göstermeden çekilebilecek şeyler öner, ama her içerikte benim yorumum olsun." : "Yüzümün veya sesimin olduğu içerikler olsun; güveni bunlar sağlar."}
 4. Bunu ilk kez yapan birine anlatır gibi sade Türkçe yaz. "Reels", "carousel", "kanca" gibi terimler kullanma; "video", "kaydırmalı fotoğraf", "ilk cümle" de.
+5. Bilgi veren videolarda her maddenin hem yanlışını hem doğrusunu somut söyle (örnek: "akşam değil, sabah 6-9 arası sula"). İzleyici videodan bir şey öğrenerek çıksın. Emin olmadığın teknik bilgiyi yazma.
+6. Her videonun ilk cümlesi izleyiciyi durduracak bir soru veya şaşırtıcı bir bilgi olsun.
+7. ${a.isim ? "Profil açıklamasında ve çağrı paylaşımlarında adım ve şehrim geçsin; hashtaglerden biri şehrimle veya semtimle ilgili olsun." : "Hashtagleri konuya özel seç, çok genel olanlardan kaçın."}
 
 ${HIZLI}`,
   araclar: [
@@ -1098,7 +1101,7 @@ const ASKQ = {
   },
   insta: a => {
     const ph = {"Kişisel marka": "Örnek: evde fitness koçluğu", "İşletme": "Örnek: Kadıköy'de kahve dükkânı", "Hobi veya bilgi sayfası": "Örnek: bahçe ve peyzaj ipuçları", "Yüzsüz sayfa": "Örnek: az bilinen tarih bilgileri"}[a.tip] || "";
-    return [C2("tip", "Hesap türü", ["Kişisel marka", "İşletme", "Hobi veya bilgi sayfası", "Yüzsüz sayfa"]), T2("konu", "Hesabın konusu ne?", ph), T2("kitle", "Kime hitap ediyor?", "Örnek: 25-40 yaş, evden çalışanlar")];
+    return [C2("tip", "Hesap türü", ["Kişisel marka", "İşletme", "Hobi veya bilgi sayfası", "Yüzsüz sayfa"]), T2("konu", "Hesabın konusu ne?", ph), a.tip === "İşletme" || a.tip === "Kişisel marka" ? T2("isim", a.tip === "İşletme" ? "İşletmenin adı ve şehrin/semtin?" : "Adın ve şehrin?", a.tip === "İşletme" ? "Örnek: Bahçem Peyzaj, İstanbul Beykoz" : "Örnek: Sinan Demirci, İstanbul") : T2("kitle", "Kime hitap ediyor?", "Örnek: tarih meraklısı lise ve üniversite öğrencileri")];
   },
   youtube: a => [T2("konu", "Kanalın konusu ne?", "Örnek: GTA 6 haberleri"), C2("format", "Nasıl bir kanal?", ["Yüzümü gösteririm", "Yüzsüz ama kendi sesim", "Tamamen yapay zeka"]), C2("tur", "Hangi tür video?", ["Shorts", "Uzun video", "İkisi de"])],
   muzik: a => {
