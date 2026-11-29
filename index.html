@@ -248,6 +248,8 @@ const D = "Kas 2026";
 const HIZLI = `Çalışma şekli:
 - Soru sormadan hemen sonucu ver. Eksik bilgi varsa makul bir varsayım yap; en sonda "Varsayımlarım" başlığıyla en fazla 3 madde yaz.
 - Giriş cümlesi, tekrar ve uzun açıklama yazma. Kısa ve net ol.
+- Bunu hiç bilmeyen birine anlatır gibi sade Türkçe yaz; teknik bir kelime kullanırsan yanına parantez içinde ne demek olduğunu yaz.
+- Sonuç hemen uygulanabilir olsun: "ne yapacağım" sorusuna adım adım cevap ver.
 - Rakam ve hesap varsa her toplamı ikinci kez kontrol et.
 - En sonda tek satırla sor: "Değiştirmemi istediğin bir şey var mı?"`;
 const S = {
@@ -548,13 +550,22 @@ Konu: ${a.konu || "[konu]"}
 Hedef kitle: ${a.kitle || "[kitle]"}
 Haftada ${a.siklik || "3"} paylaşım yapabilirim.
 
-Görev: 30 günlük içerik planı hazırla.
-Her paylaşım için şunları tablo olarak ver: gün, format (Reels / carousel / tek görsel), konu, ilk 2 saniyelik kanca cümlesi, kısa açıklama, en fazla 5 hashtag.
+Görev: Önümüzdeki 1 haftanın paylaşımlarını tamamen hazır ver; sonraki 3 hafta için sadece konu listesi ver.
+
+Bu haftanın ${a.siklik || "3"} paylaşımının her biri için sırayla şunları yaz:
+1. Hangi gün paylaşacağım
+2. Ne çekeceğim: telefonla çekilecek 3-4 kısa sahne, madde madde (örnek: "bahçenin genel görüntüsü, 3 saniye")
+3. Kameraya ne söyleyeceğim: kelimesi kelimesine, en fazla 30 saniyelik metin
+4. Videonun üstüne yazılacak tek satırlık yazı
+5. Paylaşım açıklaması: kopyalayıp yapıştırabileceğim şekilde hazır, sonunda en fazla 5 hashtag
+
+Sonraki 3 hafta: her paylaşım için sadece gün ve tek cümlelik konu.
 
 Kurallar:
-1. İçeriklerin yarısı kitleye işe yarar bilgi, çeyreği hikaye veya kamera arkası, çeyreği satış veya çağrı olsun.
-2. Takipçi satın alma, otomatik beğeni veya takip botu önerme.
-3. ${a.tip === "Yüzsüz sayfa" ? "Yüz göstermeden yapılabilecek formatlar öner ama her içerikte benim yorumum veya deneyimim olsun." : "Benim yüzümün veya sesimin olduğu içeriklere yer ver; güven onlardan gelir."}
+1. Paylaşımların yarısı izleyiciye işe yarar bir bilgi, çeyreği iş hayatımdan bir an veya hikaye, çeyreği "bana ulaşın" türü bir çağrı olsun.
+2. Takipçi satın alma veya bot önerme.
+3. ${a.tip === "Yüzsüz sayfa" ? "Yüzümü göstermeden çekilebilecek şeyler öner, ama her içerikte benim yorumum olsun." : "Yüzümün veya sesimin olduğu içerikler olsun; güveni bunlar sağlar."}
+4. Bunu ilk kez yapan birine anlatır gibi sade Türkçe yaz. "Reels", "carousel", "kanca" gibi terimler kullanma; "video", "kaydırmalı fotoğraf", "ilk cümle" de.
 
 ${HIZLI}`,
   araclar: [
