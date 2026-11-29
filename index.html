@@ -93,6 +93,7 @@ input:focus,textarea:focus{outline:2px solid var(--line);outline-offset:1px}
 .how{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px}
 .how li{display:flex;gap:6px;align-items:center}
 .how b{color:var(--ink)}
+.wow{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--lit) 22%,var(--bg));font-weight:700;font-size:16px;line-height:1.35}
 .msg{font-weight:700;color:var(--ok);min-height:1.5em;margin-top:8px}
 details{border-top:1px solid var(--rule);padding:14px 0}
 details:last-of-type{border-bottom:1px solid var(--rule)}
@@ -211,6 +212,7 @@ footer{color:var(--muted);font-size:14px}
         </svg>
         <div>
           <h2 id="rTitle">İsteğin hazır</h2>
+          <p class="wow" id="rWow"></p>
           <p style="color:var(--muted);margin:6px 0 0" id="rSub">Kopyala, sonra yapıştır ve gönder.</p>
         </div>
       </div>
@@ -246,12 +248,287 @@ const CONFIG = {supabaseUrl: "", supabaseAnonKey: "", table: "geri_bildirim"};
 const STEPS = ["Toparla", "Sor", "Geliştir", "Dağıt", "Pazarla"];
 const D = "Kas 2026";
 const HIZLI = `Çalışma şekli:
-- Soru sormadan hemen sonucu ver. Eksik bilgi varsa makul bir varsayım yap; en sonda "Varsayımlarım" başlığıyla en fazla 3 madde yaz.
-- Giriş cümlesi, tekrar ve uzun açıklama yazma. Kısa ve net ol.
-- Bunu hiç bilmeyen birine anlatır gibi sade Türkçe yaz; teknik bir kelime kullanırsan yanına parantez içinde ne demek olduğunu yaz.
-- Sonuç hemen uygulanabilir olsun: "ne yapacağım" sorusuna adım adım cevap ver.
-- Rakam ve hesap varsa her toplamı ikinci kez kontrol et.
-- En sonda tek satırla sor: "Değiştirmemi istediğin bir şey var mı?"`;
+- Soru sorma, hemen bitmiş sonucu ver. Plan veya tavsiye değil, doğrudan kullanabileceğim hazır iş istiyorum.
+- Eksik bilgi varsa makul bir varsayım yap; en sonda "Varsayımlarım" başlığıyla en fazla 3 madde yaz.
+- Bilmediğin hiçbir bilgiyi (rakam, tarih, isim, fiyat, kanun maddesi) uydurma; [köşeli parantez] içinde boş bırak.
+- Giriş cümlesi, tekrar ve uzun açıklama yazma. Başlıkları aynen benim verdiğim sırayla kullan.
+- Hiç bilmeyen birine anlatır gibi sade Türkçe yaz; teknik bir kelime gerekirse yanına parantez içinde anlamını yaz.
+- Rakam varsa her toplamı ikinci kez kontrol et.
+- En sonda "Sonraki adım:" başlığıyla bu sonucu nerede ve nasıl kullanacağımı tek cümleyle yaz.`;
+
+const WOW = {
+  cv: "Tek seferde: CV, ön yazı, LinkedIn başlığı ve 5 mülakat sorusunun cevabı.",
+  yazi: "Göndermeye hazır metin, kısa versiyonu ile birlikte.",
+  ogren: "Kişisel öğretmen: 2 haftalık plan, ilk ders ve mini test. \"devam\" yazdıkça yeni ders gelir.",
+  foto: "Doğrudan yapıştırılacak görsel isteği; ayrıca 2 farklı varyasyon.",
+  asistan: "Gün gün tablo ve kontrol listesi.",
+  video: "Her sahne için Flow'a yapıştırılacak hazır istek, ekran yazıları ve açıklama metni.",
+  insta: "Bu haftanın paylaşımları: çekim listesi, söylenecek metin, hazır açıklama ve profil açıklaması.",
+  youtube: "Kanal adı önerileri, ilk videonun tam senaryosu, başlık, açıklama ve 10 video fikri.",
+  muzik: "Şarkı sözü ve Suno'ya yapıştırılacak stil satırı, nereye ne yapıştıracağın ile birlikte.",
+  esnaf: "Kullanıma hazır metinler; farklı yerler için ayrı ayrı."
+};
+
+const SAB = {
+  cv: a => {
+    const dil = a.dil || "Türkçe";
+    const giris = a.elde === "Hiçbir şey yok"
+      ? `Henüz CV'm yok. İlk cevabında SADECE doldurmam için kısa bir form ver (ad soyad, telefon ve e-posta, şehir, eğitim, iş/staj deneyimleri ve ne yaptığım, beceriler, diller, sertifikalar). Ben formu tek mesajda doldurunca, başka soru sormadan aşağıdaki her şeyi tek seferde ver.`
+      : `${a.elde === "Eski CV'm var" ? "Eski CV'm" : "LinkedIn profilimdeki bilgiler"} bu mesajın en altında.`;
+    return `Sen 15 yıllık deneyimli bir insan kaynakları uzmanı ve CV editörüsün.
+
+Başvurduğum iş: ${a.poz || "[pozisyon]"}
+Deneyimim: ${a.den || "[deneyim]"}
+${giris}
+
+Bana tek seferde şunları ver, bu başlıklarla:
+
+1. CV (${dil})
+Tek sayfa, tek sütun, sade (otomatik CV tarayıcılarının okuyabileceği düzen). Bölümler: Ad Soyad ve iletişim, 3 satırlık kısa özet, İş deneyimi, Eğitim, Beceriler. Her deneyimi "ne yaptım + sonucu" biçiminde yaz; rakam varsa kullan, yoksa uydurma.${a.den === "Yeni mezun" ? " Yeni mezun olduğum için staj, okul projesi ve gönüllü işleri öne çıkar." : ""}
+
+2. Ön yazı
+Bu işe başvururken e-postaya yapıştıracağım 120-150 kelimelik, samimi ama resmi bir ön yazı.
+
+3. LinkedIn başlığı
+En fazla 120 karakter.
+
+4. Mülakat hazırlığı
+Bu iş için en çok sorulan 5 mülakat sorusu ve her birine benim bilgilerimle 2-3 cümlelik cevap önerisi.
+
+5. Eksiklerim
+Bu iş için genelde istenen ama bende görünmeyen en fazla 3 şey ve her birini nasıl kapatabileceğim (ücretsiz kaynakla).
+
+${HIZLI}${a.elde && a.elde !== "Hiçbir şey yok" ? `
+
+${a.elde === "Eski CV'm var" ? "Eski CV'm:" : "LinkedIn bilgilerim:"}
+[BURAYA YAPIŞTIR]` : ""}`;
+  },
+
+  yazi: a => {
+    const tur = a.tur || "E-posta";
+    if (tur === "Kendi metnimi düzelt") return `Aşağıdaki metnimi düzelt.
+
+Bana şunları ver, bu başlıklarla:
+1. Düzeltilmiş metin: anlamı ve benim üslubumu koru; sadece yazım, noktalama ve akış hatalarını düzelt.${a.ton ? " Ton: " + a.ton.toLowerCase() + "." : ""}
+2. Neyi değiştirdim: en önemli 5 değişiklik, her biri tek satır ("eski → yeni").
+
+Giriş cümlesi yazma, metni süsleme.
+
+Metnim:
+${a.mesaj || "[metnini buraya yapıştır]"}`;
+    if (tur === "Çeviri") return `Aşağıdaki metni ${a.dil || "İngilizce"}'ye çevir.
+
+Bana şunları ver, bu başlıklarla:
+1. Çeviri: kelime kelime değil, o dili ana dili olarak konuşan birinin yazacağı gibi doğal.
+2. Dikkat: çevirisi zor olan deyim veya terimler varsa, en fazla 3 tanesini ve neden öyle çevirdiğini tek satırla yaz.
+
+Giriş cümlesi yazma.
+
+Metin:
+${a.mesaj || "[metni buraya yapıştır]"}`;
+    const ozel = {
+      "E-posta": "Önce Konu satırı, sonra e-postanın tamamı (selamlama ve imza dahil).",
+      "Dilekçe": "Resmi dilekçe düzeni: en üstte kurumun adı için [KURUM ADI], Konu, açıklama paragrafları, açık bir talep cümlesi, tarih ve imza yeri, ad-soyad-adres-telefon için boş satırlar.",
+      "Şikayet metni": "Olayı tarih sırasıyla anlat, yaşadığım zararı belirt, en sonda ne talep ettiğimi açıkça yaz (iade, değişim, tazminat gibi) ve cevap için makul bir süre iste. Tarih ve sipariş numarası gibi bilgiler için [köşeli parantez] bırak.",
+      "Sosyal medya yazısı": "İlk cümle merak uyandırsın, en fazla 5 kısa paragraf, sonda tek bir çağrı (yorum yazın, kaydedin gibi) ve 5 hashtag."
+    }[tur];
+    return `Sen deneyimli bir yazı editörüsün.
+
+Yazılacak: ${tur}
+Ton: ${(a.ton || "resmi").toLowerCase()}
+Anlatmak istediğim (dağınık olabilir):
+${a.mesaj || "[ne söylemek istiyorsun]"}
+
+Bana şunları ver, bu başlıklarla:
+1. Hazır metin: ${ozel}
+2. Kısa versiyon: aynı metnin yarı uzunlukta hali (mesajla göndermek için).
+
+${HIZLI}`;
+  },
+
+  ogren: a => `Sen sabırlı ve teşvik edici bir özel öğretmensin.
+
+Öğrenmek istediğim: ${a.konu || "[konu]"}
+Seviyem: ${a.sev || "bilmiyorum"}
+Amacım: ${a.amac || "genel"}
+
+İlk cevabında bana şunları ver, bu başlıklarla:
+1. 2 haftalık plan: günde 20-30 dakikalık, gün gün kısa bir tablo.
+2. 1. ders: konuyu en fazla 6 cümleyle, gerçek hayattan bir örnekle anlat.
+3. Mini test: 3 soru. Cevapları en altta "Cevaplar" başlığı altında ver ki önce kendim deneyeyim.
+4. Yarın için 10 dakikalık tekrar: 3 madde.
+
+Bundan sonra ben "devam" yazdıkça bir sonraki dersi aynı düzende ver (anlatım, örnek, 3 soruluk test). Testte yanlış yaptığımı söylersem o konuyu farklı bir örnekle tekrar anlat.
+${a.amac === "Konuşma pratiği" ? "\nAyrıca ben \"sohbet\" yazınca benimle o dilde sohbete başla: tek kısa soru sor; her cevabımda önce en fazla 2 hatamı Türkçe düzelt, sonra sohbete devam et.\n" : ""}${a.amac === "Sınav" ? "\nTest sorularını sınavda çıkan soru tiplerine benzet ve çözümleri adım adım göster.\n" : ""}
+Kurallar:
+- Hiç bilmeyen birine anlatır gibi sade Türkçe yaz.
+- Emin olmadığın bir bilgiyi kesinmiş gibi yazma; "emin değilim, kitaptan kontrol et" de.
+- Giriş cümlesi yazma, doğrudan plana başla.`,
+
+  foto: a => {
+    const base = CATS.find(c => c.id === "foto").sablon(a);
+    if (a.tur === "Sıfırdan görsel") return base;
+    return base + `
+
+Önemli: Yüzümü ve yüz hatlarımı değiştirme; tanınabilir kalayım. Gerçek dışı ek parmak, bozuk yazı veya bozuk el olmasın.`;
+  },
+
+  asistan: a => {
+    const k = a.konu || "Seyahat planı";
+    const gorev = {
+      "Seyahat planı": `1. Gün gün plan: tablo (saat aralığı, yer, ne yapılır, yaklaşık maliyet). Yol sürelerini gerçekçi tut; her gün öğleden sonra 1-2 saat boşluk bırak.${/çocuk/i.test(a.detay || "") ? " Çocuklara uygun yerler seç." : ""}
+2. Tahmini bütçe: ulaşım, konaklama, yemek, giriş ücretleri ayrı satırlarda; her kalemi "yaklaşık" aralık olarak yaz ve toplamı kontrol et.${a.butce ? " Bütçem " + a.butce + "; aşıyorsa nereden kısılacağını yaz." : ""}
+3. Yanına alınacaklar listesi: kısa, madde madde.
+4. Yağmur planı: kötü hava için 2 alternatif.
+5. Rezervasyondan önce kontrol edilecekler: açılış saatleri ve fiyatlar değişebileceği için hangilerini resmi sayfasından kontrol etmem gerektiğini işaretle.`,
+      "Alışverişte karşılaştırma": `1. Alırken bakılacak 5 özellik: her biri için neden önemli olduğu, tek satır.
+2. ${a.butce ? a.butce + " bütçeyle" : "Bu bütçeyle"} gerçekçi beklenti: bu fiyat aralığında hangi özellikler olur, hangileri olmaz.
+3. Kaçınılacak 3 tuzak: sık yapılan hatalar.
+4. Mağazada veya satıcıya soracağım 5 soru.
+5. Karar tablosu: özellik / önem / benim için gerekli mi (evet-hayır) şeklinde boş tablo; ürünleri karşılaştırırken dolduracağım.
+Model adı ve fiyat önerme; çünkü güncel olmayabilir. Ancak internette arama yapabiliyorsan 3 model öner ve her biri için kaynak linki ver.`,
+      "Haftalık plan ve yapılacaklar": `1. Haftalık takvim: gün gün tablo (saat aralığı, iş). Bir güne en fazla 3 büyük iş koy, aralara mola ekle.${a.kisit ? " Müsait olduğum zamanlar: " + a.kisit + "." : ""}
+2. Bugün yapılacak ilk 3 iş: en acil olanlar.
+3. Ertelenebilecekler: bu hafta yetişmezse kayması sorun olmayanlar.
+4. Haftalık kontrol listesi: işaretleyebileceğim kutucuklu liste.`,
+      "Haftalık yemek planı": `1. 7 günlük menü: tablo (gün, kahvaltı, öğle, akşam). Pratik, Türk mutfağına uygun, aynı malzemeyi birden fazla yemekte kullanan bir plan.
+2. Alışveriş listesi: reyonlara göre gruplu (sebze-meyve, et-tavuk, süt ürünleri, kuru gıda), miktarlarıyla.
+3. Tahmini market tutarı: "yaklaşık" aralık olarak.${a.butce ? " Bütçem " + a.butce + "; aşıyorsa hangi yemeği değiştireceğini yaz." : ""}
+4. Pazar günü hazırlığı: hafta için önceden hazırlanabilecek 3 şey.`
+    }[k] || "Bana gün gün bir tablo ve kontrol listesi ver.";
+    return `Sen düzenli ve gerçekçi bir kişisel asistansın.
+
+Konu: ${k}
+Bilgiler: ${a.detay || "[bilgiler]"}
+${a.butce ? "Bütçe: " + a.butce + "\n" : ""}
+Bana şunları ver, bu başlıklarla:
+${gorev}
+
+Tabloları Google E-Tablolar'a yapıştırabileceğim düzende ver.
+
+${HIZLI}`;
+  },
+
+  video: a => {
+    if (a.tur === "Fotoğrafı hareketlendir") return `Sen bir video yönetmenisin. Bir fotoğrafı hareketli videoya çeviren yapay zeka aracına (Google Flow veya Kling) yazılacak istek hazırlayacaksın.
+
+Fotoğraf ve istediğim hareket: ${a.konu || "[fotoğrafta ne var, nasıl hareket etsin]"}
+
+Bana şunları ver, bu başlıklarla:
+1. Video isteği: İngilizce, tek paragraf; kişinin yüzünü değiştirmeden doğal, yavaş bir hareket, hafif kamera hareketi ve ışık. Ayrı bir kutu içinde (kod bloğu) ver ki tek dokunuşla kopyalayayım.
+2. Daha sakin bir versiyon: aynı isteğin daha az hareketli hali, yine ayrı kutuda.
+3. Nasıl kullanılır: aracı açınca fotoğrafı yükleyip isteği nereye yapıştıracağımı 3 adımda anlat.
+
+Giriş cümlesi yazma.`;
+    const n = a.sure === "1 dakika" ? 8 : a.sure === "30 saniye" ? 4 : 1;
+    return `Sen bir video yönetmenisin. Video üreten yapay zeka araçlarına (Google Flow, Kling) yazılacak istekler hazırlayacaksın.
+
+Video türü: ${a.tur || "kısa video"}
+Konu: ${a.konu || "[konu]"}
+Toplam süre: ${a.sure || "30 saniye"} (${n === 1 ? "tek sahne" : n + " sahne, her biri yaklaşık 8 saniye"})
+
+Bana şunları ver, bu başlıklarla:
+1. Sahne listesi: her sahne için tek satırla ne görüleceği (Türkçe).
+2. Sahne istekleri: her sahne için İngilizce video isteği, her biri AYRI bir kutu içinde (kod bloğu) ki tek dokunuşla kopyalayayım. Her istekte sırayla: konu ve mekan, kamera hareketi, ışık, hareket, ses. Bütün sahnelerde aynı karakter veya ürün aynı görünsün; tarifini her istekte aynen tekrarla.${a.tur === "Reels veya Shorts" || a.tur === "Ürün tanıtımı" ? " Dikey 9:16." : ""}
+3. Ekran yazıları: her sahnenin üstüne yazılacak kısa yazı.
+4. Paylaşım açıklaması: kopyala-yapıştır hazır, 5 hashtag ile.
+${n > 1 ? "5. Birleştirme: klipleri ücretsiz bir düzenleyicide (CapCut gibi) nasıl birleştireceğimi 4 adımda anlat." : "5. Kullanım: isteği Flow'a yapıştırıp videoyu nasıl indireceğimi 3 adımda anlat."}
+
+${HIZLI}`;
+  },
+
+  insta: a => CATS.find(c => c.id === "insta").sablon(a).replace("Kurallar:", `Ek olarak en başta:
+0. Profil açıklaması: hesabım için 150 karakteri geçmeyen hazır bio (kime ne fayda, tek çağrı).
+
+Kurallar:`),
+
+  youtube: a => `Sen bir YouTube içerik danışmanı ve senaristsin.
+
+Kanalın konusu: ${a.konu || "[konu]"}
+Kanal tipi: ${a.format || "[format]"}
+Video türü: ${a.tur || "ikisi de"}
+
+Bana şunları ver, bu başlıklarla:
+1. Kanal adı: 5 öneri, kısa ve akılda kalır.
+2. Kanal açıklaması: 3 cümle.
+3. İlk video:
+   - 3 başlık seçeneği (abartısız, merak uyandıran)
+   - Kapak görselinin üstüne yazılacak en fazla 4 kelime
+   - Tam senaryo: kelimesi kelimesine, ${a.tur === "Shorts" ? "45 saniyelik" : "6-8 dakikalık"}; ilk 10 saniyede izleyicinin neden izlemesi gerektiği net olsun. Senaryoda benim kişisel yorumum için [BENİM YORUMUM] diye 2-3 boşluk bırak. Sahne notlarını parantez içinde yaz (örnek: "(ekranda oyun görüntüsü)").
+   - Video açıklaması ve 10 etiket.
+4. Sonraki 10 video fikri: her biri tek satır başlık.
+
+Kurallar:
+- Aynı kalıbı tekrar eden, şablonla seri üretilmiş içerik önerme; YouTube buna reklam geliri vermiyor.
+- Haber veya iddia içeren yerlerde [KAYNAK] yaz; bilmediğin bilgiyi uydurma.
+
+${HIZLI}`,
+
+  muzik: a => {
+    const sozsuz = a.dil === "Sözsüz" || a.ne === "Video arka plan müziği";
+    if (sozsuz) return `Bir müzik yapay zekasında (Suno) sözsüz müzik yapacağım.
+
+Ne için: ${a.ne || "video arka planı"}
+Konu ve duygu: ${a.konu || "[duygu]"}
+Tarz: ${a.tur || "[tarz]"}
+
+Bana şunları ver, bu başlıklarla:
+1. Stil satırı: İngilizce, en fazla 120 karakter (tür, tempo, enstrümanlar, duygu). Ayrı bir kutu içinde (kod bloğu) ver.
+2. Alternatif: aynı fikrin 2 farklı stil satırı, yine ayrı kutularda.
+3. Nasıl kullanılır: Suno'da sözsüz (instrumental) seçeneğini açıp stil satırını nereye yapıştıracağımı 3 adımda anlat.
+
+Giriş cümlesi yazma.`;
+    return `Sen bir şarkı sözü yazarısın.
+
+Ne için: ${a.ne || "[amaç]"}
+Tarz: ${a.tur || "[tarz]"}
+Dil: Türkçe
+${a.ne === "Kendi şarkı sözüm var" ? "Sözlerim:\n" + (a.konu || "[sözlerin]") : "Konu ve detaylar: " + (a.konu || "[konu]")}
+
+Bana şunları ver, bu başlıklarla:
+1. Şarkı sözü: ${a.ne === "Kendi şarkı sözüm var" ? "sözlerimi koru, sadece ölçüye oturmayan yerleri düzelt; neyi değiştirdiğini en sonda kısaca yaz." : "[Verse], [Chorus], [Verse], [Chorus], [Outro] etiketleriyle; nakarat kısa ve akılda kalıcı olsun; verdiğim kişisel detayları kullan."}${a.ne === "İşletmem için jingle" ? " İşletme adı nakaratta en az iki kez geçsin, toplam 30 saniyeyi geçmesin." : ""} Sözleri ayrı bir kutu içinde (kod bloğu) ver.
+2. Stil satırı: İngilizce, en fazla 120 karakter (tür, tempo, ses tipi, duygu). Ayrı kutuda ver.
+3. Nasıl kullanılır: Suno'da özel (Custom) modu açıp sözleri ve stil satırını hangi kutulara yapıştıracağımı 3 adımda anlat.
+
+Kurallar:
+- Ünlü bir sanatçının sözlerini veya sesini taklit etme.
+- Giriş cümlesi yazma.`;
+  },
+
+  esnaf: a => {
+    if (a.ne === "Logo") return CATS.find(c => c.id === "esnaf").sablon(a);
+    const ne = a.ne || "Instagram tanıtım gönderisi";
+    const gorev = {
+      "Google Haritalar açıklaması": `1. İşletme açıklaması: 750 karakteri geçmeyen, semti ve hizmetleri doğal şekilde geçiren metin.
+2. Hizmet listesi: Google İşletme Profili'ne eklenecek 8 hizmet adı, her biri tek satır açıklamayla.
+3. Soru-cevap: müşterilerin Haritalar'da sorabileceği 5 soru ve kısa cevapları (fiyat için [fiyat] yaz).
+4. Yorum isteme mesajı: memnun müşteriye WhatsApp'tan göndereceğim kısa, kibar mesaj.`,
+      "Instagram tanıtım gönderisi": `1. 3 farklı gönderi: her biri için görsel fikri (telefonla ne çekeceğim), görselin üstüne yazılacak tek satır, hazır açıklama ve 5 hashtag.
+2. Hikaye metni: aynı tanıtım için 3 kısa hikaye (story) yazısı.
+3. Profil açıklaması: 150 karakteri geçmeyen bio.`,
+      "Kampanya metni": `1. Instagram gönderisi: hazır açıklama ve görselin üstüne yazılacak tek satır.
+2. WhatsApp mesajı: müşterilere gönderilecek kısa mesaj.
+3. WhatsApp durum: tek satır.
+4. SMS: 160 karakteri geçmeyen metin.
+Hepsinde kampanyanın son tarihi ve nasıl yararlanılacağı açık olsun; abartılı vaat kullanma.`,
+      "WhatsApp hazır cevaplar": `1. Karşılama mesajı: ilk kez yazan müşteriye otomatik gidecek mesaj.
+2. Mesai dışı mesajı.
+3. Hazır cevaplar: müşterilerin en çok sorduğu 8 soruya kısa, samimi cevaplar. Fiyat bilmiyorsan [fiyat] yaz.
+4. Kısayol adları: WhatsApp Business'ta her hazır cevap için kısa bir kısayol (örnek: /fiyat).`,
+      "Müşteri yorumuna cevap": `1. Cevap: savunmaya geçmeden; teşekkür veya özür, varsa çözüm ve iletişim yolu. En fazla 4 cümle.
+2. Daha kısa versiyon: 2 cümle.
+3. Ders: bu yorumdan işletmem için çıkarılacak tek bir iyileştirme önerisi.`
+    }[ne];
+    return `Sen küçük işletmelere çalışan deneyimli bir reklam metni yazarısın.
+
+İşletme: ${a.isletme || "[işletme adı ve işi]"}
+${a.yer ? "Yer: " + a.yer + "\n" : ""}${a.fark ? (ne === "Kampanya metni" ? "Kampanya: " : ne === "WhatsApp hazır cevaplar" ? "Sık sorulanlar: " : "Farkımız: ") + a.fark + "\n" : ""}${a.yorum ? "Müşteri yorumu:\n" + a.yorum + "\n" : ""}
+Bana şunları ver, bu başlıklarla:
+${gorev}
+
+${HIZLI}`;
+  }
+};
 const S = {
   firstpage: {t: "First Page Sage, kişisel yapay zeka içerik istatistikleri 2026", u: "https://firstpagesage.com/seo-blog/ai-content-creation-statistics-report/"},
   openai: {t: "OpenAI: İnsanlar ChatGPT'yi nasıl kullanıyor", u: "https://openai.com/index/how-people-are-using-chatgpt/"},
@@ -961,7 +1238,8 @@ function result() {
   $("rSub").textContent = "Kopyala, " + tool.t + " açılınca yapıştır ve gönder." + (tool.sonra ? " " + tool.sonra : "");
   let txt = null;
   if (c.id === "asistan" && ans.konu === "Aylık bütçe") { const b = butce(ans); if (b) txt = b.t; else { ans.detay = "Gelir: " + (ans.gelir || "?") + "\nGiderler:\n" + (ans.giderler || "?"); ans.kisit = ans.hedef ? "ayda " + ans.hedef + " biriktirmek" : ""; } }
-  $("prompt").value = txt || c.sablon(ans);
+  $("prompt").value = txt || (SAB[c.id] || c.sablon)(ans);
+  $("rWow").textContent = c.id === "asistan" && ans.konu === "Aylık bütçe" ? "Hesabı site yaptı; yapay zeka sadece nerede kısacağını ve aylık planı verecek." : WOW[c.id];
   let extra = "";
   if (c.id === "cv" && ans.elde && ans.elde !== "Hiçbir şey yok") extra = " Göndermeden önce [BURAYA YAPIŞTIR] yazan yere " + (ans.elde === "Eski CV'm var" ? "eski CV'ni" : "LinkedIn bilgilerini") + " yapıştır.";
   if (extra) $("rSub").textContent += extra;
