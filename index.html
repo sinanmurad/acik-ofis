@@ -773,7 +773,7 @@ ${oran}`
   araclar: [
     {ad: "Gemini (Nano Banana)", not: "Fotoğraf düzenlemede en güçlü ücretsiz seçenek. Günlük limitli; Nano Banana Pro ücretsiz kullanıcıya günde 3 görsel veriyor."},
     {ad: "ChatGPT görsel", not: "Ücretsiz sürümde günlük kota var."},
-    {ad: "Ideogram", not: "Görselin içinde düzgün yazı gerekiyorsa (kutu üstündeki isim gibi) daha iyi."},
+    {ad: "Ideogram (isteğe bağlı)", not: "Görseldeki yazıda güçlü. Ücretsiz planı haftada 30 kredi, sadece Google veya Apple ile girişte; görseller herkese açık olur."},
     {ad: "Perchance", not: "Kayıt gerektirmeyen, sınırsız ücretsiz görsel aracı. Kalitesi daha düşük, deneme için ideal."}
   ],
   adim: {
@@ -1036,7 +1036,9 @@ Kurallar:
 4. Giriş cümlesi yazma, doğrudan sonucu ver.`;
   },
   araclar: [
-    {ad: "Ideogram", not: "Logoda okunaklı yazı için en iyi ücretsiz seçenek. Günlük limitli."},
+    {ad: "Gemini (Nano Banana)", not: "Ana araç. Google hesabıyla ücretsiz, günlük limitli. Logodaki yazı bozuk çıkarsa \"yazıyı düzelt, başka bir şeyi değiştirme\" de."},
+    {ad: "ChatGPT görsel", not: "Ücretsiz sürümde günlük kota var. İkinci deneme için."},
+    {ad: "Ideogram (isteğe bağlı)", not: "Ücretsiz planı var ama sınırlı: haftada 30 kredi, sadece Google veya Apple ile girişte; ürettiğin görseller herkese açık olur."},
     {ad: "Canva ücretsiz", not: "Logoyu, gönderiyi ve menüyü düzenlemek için."},
     {ad: "Google İşletme Profili", not: "Ücretsiz. Haritalarda görünmenin ilk adımı; açıklamayı buraya yapıştır."},
     {ad: "ChatGPT, Gemini veya Claude", not: "Metinler ve hazır cevaplar için."}
@@ -1047,7 +1049,7 @@ Kurallar:
     "Pazarla": ["Ayda bir kampanya, haftada bir önce/sonra paylaşımı.", "Önümüzdeki 3 ay için mevsime uygun 3 kampanya fikri ve her biri için kısa metin yaz."]
   },
   satilan: "Türkçe eğitim pazar yerlerinde 'müşterinin sana gelmesini sağlayan strateji', 'landing page hazırlama' gibi modüller tanesi 500 TL (Kasım 2026'da incelendi).",
-  bedava: "Ideogram, Canva, Google İşletme Profili ve sihirbazdaki metin istekleri.",
+  bedava: "Gemini, Canva ücretsiz, Google İşletme Profili ve sihirbazdaki metin istekleri. Hiçbiri üyelik ücreti istemez.",
   gercek: ["Logo başka bir markaya benziyorsa sorun çıkar; tescil düşünüyorsan önce TÜRKPATENT'te benzer marka var mı bak.", "Sahte müşteri yorumu yazdırma; platformlar siler ve güveni bitirir."],
   kaynak: ["tuik"]
 }
@@ -1074,6 +1076,7 @@ const FLAGS = [
 const LOG = [
   {d: "27 Kasım 2026", t: "İlk sürüm: 10 kategori. Ücretsiz limitler Flow, Kling, Google Vids, Gemini, Suno ve NotebookLM'in kendi sayfalarından ve güncel karşılaştırmalardan kontrol edildi."},
   {d: "27 Kasım 2026", t: "Kategoriler kullanım araştırmalarına ve Türkiye'deki arama eğilimlerine göre seçildi; kurs pazarı ve Şikayetvar şikayetleri incelendi."},
+  {d: "30 Kasım 2026", t: "Vitrin odasında logo için ana araç Gemini oldu. Ideogram'ın ücretsiz planı haftada 30 kredi veriyor ve görselleri herkese açık; bu yüzden sadece isteğe bağlı seçenek olarak duruyor. Kural: her odanın ana aracı, Google hesabıyla ücretsiz kullanılabilen bir araç."},
   {d: "Sırada", t: "CV ve müzik kursu fiyatları, Kling limitinin yeniden kontrolü, sizden gelen kategori istekleri."}
 ];
 
@@ -1102,7 +1105,7 @@ const MAIN = {
   insta: {t: "ChatGPT", u: "https://chatgpt.com/"},
   youtube: {t: "ChatGPT", u: "https://chatgpt.com/"},
   muzik: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sözleri ve stil satırını Suno'ya (suno.com) yapıştır."},
-  esnaf: {t: "ChatGPT", u: "https://chatgpt.com/", logo: {t: "Ideogram", u: "https://ideogram.ai/"}}
+  esnaf: {t: "ChatGPT", u: "https://chatgpt.com/", logo: {t: "Gemini", u: "https://gemini.google.com/"}}
 };
 const ROLAD = {cv: "İK uzmanı", yazi: "Editör", ogren: "Öğretmen", foto: "Fotoğrafçı", asistan: "Asistan", video: "Yönetmen", insta: "Sosyal medya uzmanı", youtube: "Yayıncı", muzik: "Besteci", esnaf: "Esnaf danışmanı"};
 const ao = (ad, detay) => document.dispatchEvent(new CustomEvent("ao:" + ad, {detail: Object.assign({id: cur}, detay || {})}));
