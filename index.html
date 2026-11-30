@@ -125,6 +125,26 @@ ol.tips li{margin-bottom:10px}
 .chips label:has(input:checked){border-color:var(--line);font-weight:700}
 .log{padding-left:1.1em;margin:0;font-size:15px}
 footer{color:var(--muted);font-size:14px}
+/* 3D ofis */
+.hero{padding-bottom:clamp(16px,2vw,28px)}
+.ofis{position:relative;width:min(100%,1280px);margin:clamp(14px,2vw,24px) auto 0;height:clamp(400px,58vh,640px);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,rgba(156,194,255,.18),transparent 70%);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ofis-sahne,.ofis-et{position:absolute;inset:0}
+.ofis-sahne canvas{display:block;cursor:grab}
+.ofis-et{pointer-events:none}
+.ofis-tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:190px;padding:6px 11px;border-radius:10px;border:1.5px solid #0b4f8a;background:#fff;color:#0b2747;font:800 14px/1.15 Archivo,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(4,20,44,.28);transition:background .15s,box-shadow .15s;will-change:transform}
+.ofis-tag small{font:500 11.5px/1.25 Archivo,sans-serif;color:#475569;text-align:center}
+.ofis-tag.hover,.ofis-tag:focus-visible{background:var(--lit);outline:none;box-shadow:0 6px 18px rgba(255,194,26,.45)}
+.ofis-tag.yandi b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lit);box-shadow:0 0 0 2px rgba(255,194,26,.35),0 0 8px #ffc21a;margin-right:6px;vertical-align:1px}
+.ofis-tag.kucuk{background:#0b2747;color:#eaf2ff;border-color:#9cc2ff}
+.ofis-tag.kucuk small{color:#a9bad6}
+.ofis-tag.kucuk.hover,.ofis-tag.kucuk:hover{background:#10345f}
+.ofis-yuk{position:absolute;inset:0;display:grid;place-items:center;color:#a9bad6;font:700 16px Archivo,sans-serif}
+.ofis.hazir .ofis-yuk{display:none}
+.ofis-not{margin:12px 0 0;color:#cfe0ff;font-size:16px;text-align:center}
+.ofis-not b{color:var(--lit)}
+.liste-bas{font-size:clamp(20px,2.6vw,26px)}
+.no3d .liste-bas{display:none}
+@media(max-width:700px){.ofis{height:min(150vw,860px);border-radius:14px}.ofis-tag small{display:none}.ofis-tag{font-size:12.5px;padding:5px 9px}}
 @media(max-width:720px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}.phone{width:150px;height:216px;margin:0 auto;border-radius:22px}.phone .sc{inset:10px}.tiles i{height:38px}.finger{left:92px;top:62px;width:20px;height:20px}.cbtn{height:32px;font-size:13px}.bub{font-size:10px}.sold{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.phone .sc,.finger,.cbtn span,.bub{animation:none!important;opacity:1}.phone .s2,.phone .s3{display:none}.room .w,.room .d,.room .l{transition:none}}
 </style>
@@ -132,19 +152,17 @@ footer{color:var(--muted);font-size:14px}
 <body>
 
 <header class="hero band" id="top">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>Yapay zekaya ne yaptırmak istiyorsun?</h1>
-      <p>Seç, birkaç soruyu cevapla, hazır isteği kopyala. Ücretsiz bir yapay zekaya yapıştır. Bu kadar.</p>
-      <ol class="steps3"><li><b>1</b>Seç</li><li><b>2</b>Kopyala</li><li><b>3</b>Yapıştır, gönder</li></ol>
-    </div>
-    <div class="phone" aria-hidden="true">
-      <div class="sc s1"><div class="ln" style="width:70%"></div><div class="tiles"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="finger"></div></div>
-      <div class="sc s2"><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div><div class="cbtn">Kopyala<span>Kopyalandı</span></div></div>
-      <div class="sc s3"><div class="bub me">Sen bir İK uzmanısın. CV hazırlamama yardım et...</div><div class="bub ai">İşte CV'n: Ad Soyad, Muhasebe Asistanı...</div></div>
-      <div class="cap" id="cap">Seç · Kopyala · Yapıştır</div>
-    </div>
+  <div class="wrap">
+    <h1>Yapay zekaya ne yaptırmak istiyorsun?</h1>
+    <p>Bir odaya gir. Oradaki ajan birkaç soru sorar, sana hazır isteği verir. Ücretsiz bir yapay zekaya yapıştır. Bu kadar.</p>
+    <ol class="steps3"><li><b>1</b>Odayı seç</li><li><b>2</b>Kopyala</li><li><b>3</b>Yapıştır, gönder</li></ol>
   </div>
+  <div class="ofis" id="ofis" aria-label="Açık Ofis: 10 oda. Bir odaya girmek için adına dokun.">
+    <div class="ofis-sahne"></div>
+    <div class="ofis-et"></div>
+    <div class="ofis-yuk">Ofis açılıyor…</div>
+  </div>
+  <div class="wrap"><p class="ofis-not" id="ofisNot"></p></div>
 </header>
 
 <div class="bar"><button type="button" data-go="top"><svg viewBox="-240 -140 480 420" aria-hidden="true"><polygon points="0,0 208,120 0,240 -208,120" fill="rgba(255,194,26,.35)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 208,120 208,24 0,-96" fill="rgba(207,224,255,.25)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 -208,120 -208,24 0,-96" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="16"/><circle cx="0" cy="-12" r="34" fill="#ffc21a"/></svg>Açık Ofis</button></div>
@@ -153,9 +171,10 @@ footer{color:var(--muted);font-size:14px}
   <div class="wrap">
 
     <section class="view on" id="vHome">
+      <h2 class="liste-bas">Ya da listeden seç</h2>
       <div class="grid" id="grid"></div>
 
-      <h2 style="margin-top:48px">Kurs almadan önce bak</h2>
+      <h2 style="margin-top:48px;scroll-margin-top:16px" id="kurs">Kurs almadan önce bak</h2>
       <p style="color:var(--muted);margin:8px 0 0">"Yapay zeka ile para kazan" diye satılanların durumu, kaynaklarıyla.</p>
       <div class="real" id="real"></div>
 
@@ -1191,6 +1210,7 @@ function home() {
   cur = null;
   if (location.hash) history.replaceState(null, "", location.pathname);
   show("vHome");
+  document.dispatchEvent(new Event("ao:home"));
 }
 function short(c) {
   return {cv: "CV, ön yazı, mülakat provası", yazi: "E-posta, dilekçe, şikayet, düzeltme", ogren: "Ders, ödev anlatımı, İngilizce", foto: "Figür, karikatür, profil fotoğrafı", asistan: "Bütçe, tatil planı, alışveriş", video: "Reels, ürün tanıtımı, animasyon", insta: "30 günlük içerik planı", youtube: "Fikir, başlık, senaryo", muzik: "Hediye şarkı, jingle", esnaf: "Logo, Google Haritalar, kampanya"}[c.id];
@@ -1266,7 +1286,7 @@ async function copy() {
     try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch (e2) {}
   }
   $("copyMsg").textContent = ok ? "Kopyalandı. Şimdi yapıştır ve gönder." : "Kopyalanamadı: metne dokunup hepsini seç ve kopyala.";
-  if (ok) { store.done[cur] = 1; save(); $("room").classList.add("lit"); }
+  if (ok) { store.done[cur] = 1; save(); $("room").classList.add("lit"); document.dispatchEvent(new Event("ao:done")); }
   return ok;
 }
 
@@ -1305,14 +1325,17 @@ $("fb").addEventListener("submit", async e => {
   out.textContent = ok ? "Mesajın kopyalandı. Bu siteyi paylaşan Instagram hesabına DM olarak gönder." : "Mesajını bu siteyi paylaşan Instagram hesabına DM olarak gönder.";
 });
 
-const caps = ["1. Seç", "2. Kopyala", "3. Yapıştır, gönder"];
-let ci = 0;
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { ci = (ci + 1) % 3; $("cap").textContent = caps[ci]; }, 3000);
-$("cap").textContent = caps[0];
+// 3D ofis köprüsü (ofis/ofis3d.js)
+window.AO = {
+  odalar: CATS.map(c => ({id: c.id, ad: c.ad, oda: c.oda, kisa: short(c)})),
+  done: () => store.done,
+  start: id => start(id)
+};
 
 const h = location.hash.slice(1);
 if (CATS.some(c => c.id === h)) { home(); start(h); } else home();
 }
 </script>
+<script type="module" src="ofis/ofis3d.js"></script>
 </body>
 </html>

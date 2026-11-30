@@ -8,6 +8,7 @@ Site: https://sinanmurad.github.io/acik-ofis/
 - `index.html`: tüm site. Sunucu ve API yok; istekler tarayıcıda şablondan üretilir.
 - İçerik `index.html` içindeki `CATS`, `REALITY`, `LOG` ve `S` (kaynaklar) dizilerindedir. Güncellemek için sadece bu dizileri düzenle.
 - İlerleme ziyaretçinin kendi tarayıcısında (localStorage) tutulur.
+- `ofis/ofis3d.js`: girişteki 3D ofis (Three.js, `ofis/three.module.min.js` içinde gömülü). Odaları `CATS`'tan okur (`window.AO` köprüsü). WebGL yoksa kendini kapatır, altındaki liste her zaman çalışır.
 
 ## İstek/şikayet formu (isteğe bağlı)
 1. `geri-bildirim.sql` dosyasını Supabase SQL Editor'da çalıştır.
