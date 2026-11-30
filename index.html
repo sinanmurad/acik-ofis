@@ -144,12 +144,46 @@ footer{color:var(--muted);font-size:14px}
 .ofis-not b{color:var(--lit)}
 .liste-bas{font-size:clamp(20px,2.6vw,26px)}
 .no3d .liste-bas{display:none}
+/* odanın içi: ofis sahnesi üstte kalır, sohbet altında */
+html.ao3d body.flow .hero{display:block;padding:0;background:var(--plan)}
+html.ao3d body.flow .hero>.wrap{display:none}
+html.ao3d body.flow .ofis{margin:0 auto;height:clamp(300px,46vh,520px);border-radius:0;width:100%}
+html.ao3d body.flow .ofis .ofis-tag{display:none}
+html.ao3d body.flow main.band{padding-top:18px}
+html.ao3d .res-head .room{display:none}
+.ofis-konusma{position:absolute;left:0;top:0;pointer-events:none;max-width:min(78%,420px);padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#0b2747;font:700 15px/1.35 Archivo,sans-serif;box-shadow:0 8px 22px rgba(4,20,44,.35);opacity:0;transition:opacity .25s}
+.ofis-konusma.acik{opacity:1}
+.ofis-konusma small{display:block;font:800 11px "Archivo Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#0b4f8a;margin-bottom:2px}
+.ofis-konusma.sari{background:var(--lit)}
+.yaziyor i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#0b4f8a;animation:yz 1s infinite}
+.yaziyor i:nth-child(2){animation-delay:.15s}.yaziyor i:nth-child(3){animation-delay:.3s}
+@keyframes yz{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.sohbet{display:flex;flex-direction:column;gap:6px;max-width:560px;margin-bottom:14px}
+.sz{margin:0;padding:8px 12px;border-radius:14px;font-size:15px;max-width:85%}
+.sz.ajan{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px;color:var(--muted)}
+.sz.ajan span{display:block;font:800 11px "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--line)}
+.sz.sen{background:var(--line);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ajan-sor{margin-bottom:18px}
+.ajan-sor .kim{display:inline-block;font:800 12px "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--line);margin-bottom:6px}
+.ajan-sor h2{margin:0}
+.ilerle{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;max-width:560px;margin-top:16px}
+.ilerle i{display:block;height:100%;width:0;background:var(--lit);animation:ilerle var(--sure) linear forwards}
+@keyframes ilerle{to{width:100%}}
+.adimlar{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;color:var(--muted)}
+.adimlar li{opacity:0;animation:adim .3s ease forwards}
+.adimlar li::before{content:"✓ ";color:var(--ok);font-weight:800}
+.adimlar li:nth-child(1){animation-delay:calc(var(--sure)*.1)}.adimlar li:nth-child(2){animation-delay:calc(var(--sure)*.45)}.adimlar li:nth-child(3){animation-delay:calc(var(--sure)*.8)}
+@keyframes adim{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ilerle i,.adimlar li{animation:none;opacity:1;width:100%}}
+@media(max-width:700px){html.ao3d body.flow .ofis{height:42vh}.ofis-konusma{font-size:14px;max-width:86%}}
 @media(max-width:700px){.ofis{height:min(150vw,860px);border-radius:14px}.ofis-tag small{display:none}.ofis-tag{font-size:12.5px;padding:5px 9px}}
 @media(max-width:720px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}.phone{width:150px;height:216px;margin:0 auto;border-radius:22px}.phone .sc{inset:10px}.tiles i{height:38px}.finger{left:92px;top:62px;width:20px;height:20px}.cbtn{height:32px;font-size:13px}.bub{font-size:10px}.sold{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.phone .sc,.finger,.cbtn span,.bub{animation:none!important;opacity:1}.phone .s2,.phone .s3{display:none}.room .w,.room .d,.room .l{transition:none}}
 </style>
 </head>
 <body>
+
+<div class="bar"><button type="button" data-go="top"><svg viewBox="-240 -140 480 420" aria-hidden="true"><polygon points="0,0 208,120 0,240 -208,120" fill="rgba(255,194,26,.35)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 208,120 208,24 0,-96" fill="rgba(207,224,255,.25)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 -208,120 -208,24 0,-96" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="16"/><circle cx="0" cy="-12" r="34" fill="#ffc21a"/></svg>Açık Ofis</button></div>
 
 <header class="hero band" id="top">
   <div class="wrap">
@@ -165,7 +199,6 @@ footer{color:var(--muted);font-size:14px}
   <div class="wrap"><p class="ofis-not" id="ofisNot"></p></div>
 </header>
 
-<div class="bar"><button type="button" data-go="top"><svg viewBox="-240 -140 480 420" aria-hidden="true"><polygon points="0,0 208,120 0,240 -208,120" fill="rgba(255,194,26,.35)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 208,120 208,24 0,-96" fill="rgba(207,224,255,.25)" stroke="#cfe0ff" stroke-width="16"/><polygon points="0,0 -208,120 -208,24 0,-96" fill="rgba(207,224,255,.12)" stroke="#cfe0ff" stroke-width="16"/><circle cx="0" cy="-12" r="34" fill="#ffc21a"/></svg>Açık Ofis</button></div>
 
 <main class="band">
   <div class="wrap">
@@ -1071,6 +1104,8 @@ const MAIN = {
   muzik: {t: "ChatGPT", u: "https://chatgpt.com/", sonra: "Çıkan sözleri ve stil satırını Suno'ya (suno.com) yapıştır."},
   esnaf: {t: "ChatGPT", u: "https://chatgpt.com/", logo: {t: "Ideogram", u: "https://ideogram.ai/"}}
 };
+const ROLAD = {cv: "İK uzmanı", yazi: "Editör", ogren: "Öğretmen", foto: "Fotoğrafçı", asistan: "Asistan", video: "Yönetmen", insta: "Sosyal medya uzmanı", youtube: "Yayıncı", muzik: "Besteci", esnaf: "Esnaf danışmanı"};
+const ao = (ad, detay) => document.dispatchEvent(new CustomEvent("ao:" + ad, {detail: Object.assign({id: cur}, detay || {})}));
 const C2 = (k, s, o) => ({k, s, t: "secim", o});
 const T2 = (k, s, ph, uzun) => ({k, s, t: uzun ? "uzun" : "metin", ph});
 const ASKQ = {
@@ -1225,7 +1260,10 @@ function start(id) {
 function ask() {
   const list = qs(), q = list[qi];
   $("dots").innerHTML = list.map((_, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join("");
-  let h = `<h2>${esc(q.s)}</h2>`;
+  const rol = ROLAD[cur] || "Ajan";
+  let h = `<div class="sohbet">`;
+  for (let j = 0; j < qi; j++) h += `<p class="sz ajan"><span>${esc(rol)}</span>${esc(list[j].s)}</p><p class="sz sen">${esc(ans[list[j].k] || "Atladım")}</p>`;
+  h += `</div><div class="ajan-sor"><span class="kim">${esc(rol)}${qi === 0 ? " · " + esc(cat().oda) : ""}</span><h2>${esc(q.s)}</h2></div>`;
   if (q.t === "secim") {
     h += `<div class="opts">${q.o.map(o => `<button class="opt${ans[q.k] === o ? " sel" : ""}" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
@@ -1233,13 +1271,24 @@ function ask() {
     h += `<div class="row"><button class="btn" type="button" id="next">Devam</button><button class="btn ghost" type="button" id="skip">Atla</button></div>`;
   }
   $("q").innerHTML = h;
+  ao("soru", {i: qi, n: list.length, s: q.s});
   const inp = $("qin");
   if (inp) { inp.focus(); inp.addEventListener("keydown", e => { if (e.key === "Enter" && q.t !== "uzun") { e.preventDefault(); next(inp.value); } }); }
 }
 function next(v) {
   const q = qs()[qi];
   if (v !== undefined && v !== null) ans[q.k] = String(v).trim();
-  if (qi < qs().length - 1) { qi++; ask(); } else result();
+  ao("cevap", {v: ans[q.k] || ""});
+  if (qi < qs().length - 1) { qi++; ask(); return; }
+  const sure = (window.AO && AO.calisSure) || 0;
+  if (!sure) { result(); return; }
+  const rol = ROLAD[cur] || "Ajan", araci = (MAIN[cur] || {}).t || "yapay zeka";
+  $("dots").innerHTML = qs().map(() => `<i class="on"></i>`).join("");
+  $("q").innerHTML = `<div class="ajan-sor calis" style="--sure:${sure}ms"><span class="kim">${esc(rol)}</span><h2>İsteğini hazırlıyorum…</h2><div class="ilerle"><i></i></div>
+    <ul class="adimlar"><li>Cevaplarını okudum</li><li>Şablonu senin işine göre dolduruyorum</li><li>${esc(araci)} için son kontrol</li></ul></div>`;
+  ao("calis", {sure});
+  const id = cur;
+  setTimeout(() => { if (cur === id && $("vAsk").classList.contains("on")) result(); }, sure);
 }
 
 function tipsHtml(c) {
@@ -1275,6 +1324,7 @@ function result() {
   $("tips").innerHTML = tipsHtml(c);
   $("warn").innerHTML = c.gercek.map(g => `<li>${esc(g)}</li>`).join("");
   const srcs = c.kaynak.map(k => S[k]).filter(Boolean);
+  ao("sonuc", {arac: tool.t});
   $("src").innerHTML = srcs.length ? "Kaynaklar (" + D + "): " + srcs.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(" · ") : "";
   show("vRes");
 }
@@ -1327,8 +1377,9 @@ $("fb").addEventListener("submit", async e => {
 
 // 3D ofis köprüsü (ofis/ofis3d.js)
 window.AO = {
-  odalar: CATS.map(c => ({id: c.id, ad: c.ad, oda: c.oda, kisa: short(c)})),
+  odalar: CATS.map(c => ({id: c.id, ad: c.ad, oda: c.oda, kisa: short(c), rol: ROLAD[c.id]})),
   done: () => store.done,
+  cur: () => cur,
   start: id => start(id)
 };
 
