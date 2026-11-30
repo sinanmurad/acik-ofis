@@ -367,7 +367,7 @@ function kur() {
       const o = odalar.find(x => x.id === odak);
       const icinde = document.body.classList.contains('flow');
       kam.hedef.copy(o.merkez).add(new THREE.Vector3(0, icinde ? 1.3 : 0.7, icinde ? -0.8 : -0.3));
-      kam.mesafe = icinde ? (mobil ? 6.4 : 5.0) : (mobil ? 8.5 : 7.5); kam.egim = icinde ? 20 : 34;
+      kam.mesafe = icinde ? (mobil ? 10.5 : 8.2) : (mobil ? 8.5 : 7.5); kam.egim = icinde ? 27 : 34;
     }
     else { kam.hedef.set(0, 0, boyut.merkezZ + (mobil ? 0.7 : 0)); kam.egim = mobil ? 58 : 50; kam.mesafe = genelMesafe(); }
     if (anlik) { simdi.hedef.copy(kam.hedef); simdi.az = kam.az; simdi.egim = kam.egim; simdi.mesafe = kam.mesafe; }
@@ -494,6 +494,7 @@ function kur() {
 
   // ---------- döngü ----------
   const saat = new THREE.Clock();
+  const ofs = { x: 0, y: 0 };
   let gorunur = true, calisiyor = false;
   const io = new IntersectionObserver((g) => { gorunur = g[0].isIntersecting; baslat(); }, { threshold: 0.01 });
   io.observe(kap);
@@ -573,6 +574,22 @@ function kur() {
       o.ekranMat.emissiveIntensity = 0.6 + 0.15 * Math.sin(f * 6);
     }
     if (ekstralar[1] && !azHareket) ekstralar[1].zarf.position.y = 1.32 + Math.sin(t * 2) * 0.04;
+    // odanın içindeyken konuşma paneli ekranın bir kısmını kaplar: ajanı kalan alanın ortasına al
+    {
+      const w = kap.clientWidth, h = kap.clientHeight;
+      let hx = 0, hy = 0;
+      if (document.body.classList.contains('flow')) {
+        const mp = document.querySelector('main.band');
+        if (mp) {
+          const pr = mp.getBoundingClientRect();
+          if (pr.width < w * 0.6 && pr.right > w - 80) hx = (w - pr.left) / 2;
+          else hy = Math.max(0, (h - pr.top) / 2);
+        }
+      }
+      const kk = azHareket ? 1 : Math.min(1, dt * 6);
+      ofs.x += (hx - ofs.x) * kk; ofs.y += (hy - ofs.y) * kk;
+      if (Math.abs(ofs.x) + Math.abs(ofs.y) > 0.5) kamera.setViewOffset(w, h, ofs.x, ofs.y, w, h); else kamera.clearViewOffset();
+    }
     renderer.render(sahne, kamera);
     for (const o of odalar) etiketKonum(o.et, v3.set(0, 0, 0).add(o.merkez).add(new THREE.Vector3(0, 0.05, ODA_D / 2)), true);
     if (odak && ic.mod) {

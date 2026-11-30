@@ -144,13 +144,39 @@ footer{color:var(--muted);font-size:14px}
 .ofis-not b{color:var(--lit)}
 .liste-bas{font-size:clamp(20px,2.6vw,26px)}
 .no3d .liste-bas{display:none}
-/* odanın içi: ofis sahnesi üstte kalır, sohbet altında */
-html.ao3d body.flow .hero{display:block;padding:0;background:var(--plan)}
+/* odanın içi: oda tüm ekranı kaplar, konuşma odanın içinde diyalog kutusunda */
+.card small .is{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}
+.cevap-bas{display:none}
+html.ao3d body.flow{overflow:hidden;height:100dvh}
+html.ao3d body.flow .hero{display:block;position:fixed;inset:0;padding:0;z-index:0;background:#0b2747}
 html.ao3d body.flow .hero>.wrap{display:none}
-html.ao3d body.flow .ofis{margin:0 auto;height:clamp(300px,46vh,520px);border-radius:0;width:100%}
+html.ao3d body.flow .ofis{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}
 html.ao3d body.flow .ofis .ofis-tag{display:none}
-html.ao3d body.flow main.band{padding-top:18px}
-html.ao3d .res-head .room{display:none}
+html.ao3d body.flow .bar{position:fixed;top:0;left:0;right:0;z-index:6;background:linear-gradient(rgba(8,26,50,.85),rgba(8,26,50,0))}
+html.ao3d body.flow main.band{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:5;width:min(100%,760px);max-height:52dvh;overflow:auto;overscroll-behavior:contain;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 96%,transparent);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(4,20,44,.45);backdrop-filter:blur(6px);animation:panel .35s ease both}
+html.ao3d body.flow main.band::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto 8px}
+@keyframes panel{from{transform:translate(-50%,30px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+html.ao3d body.flow.sonuc main.band{max-height:58dvh}
+html.ao3d body.flow footer{display:none}
+html.ao3d body.flow .back{min-height:36px;font-size:15px}
+html.ao3d body.flow .dots{margin:6px 0 10px}
+html.ao3d body.flow .ajan-sor h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.ao3d body.flow .ajan-sor .kim{display:none}
+html.ao3d body.flow .cevap-bas{display:block;margin:0 0 8px;font:800 12px "Archivo Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+html.ao3d body.flow .ajan-sor.calis h2{position:static;width:auto;height:auto;clip:auto;white-space:normal;font-size:22px}
+html.ao3d body.flow .ajan-sor.calis .kim{display:inline-block}
+html.ao3d body.flow .opts{gap:8px}
+html.ao3d body.flow .opt{min-height:48px;font-size:17px}
+html.ao3d body.flow .sohbet{max-width:none}
+html.ao3d body.flow .sz{font-size:13.5px;padding:6px 10px}
+html.ao3d body.flow .q h2{margin-bottom:0}
+/* sonuç: ajanın uzattığı kâğıt */
+html.ao3d body.flow.sonuc main.band{background:#fffdf6;color:#0d1b2e}
+html.ao3d body.flow.sonuc #vRes{--bg:#fffdf6;--ink:#0d1b2e;--muted:#475569;--soft:#f5f0e1;--rule:#e6dcc3}
+html.ao3d body.flow.sonuc #rTitle{font-size:22px}
+html.ao3d body.flow.sonuc .prompt{background:#f5f0e1;border-color:#e6dcc3;color:#0d1b2e}
+@media(min-width:900px){html.ao3d body.flow main.band{left:auto;right:28px;bottom:28px;transform:none;width:440px;max-height:calc(100dvh - 120px);border-radius:22px;animation:panel2 .35s ease both}html.ao3d body.flow.sonuc main.band{max-height:calc(100dvh - 120px);width:520px}}
+@keyframes panel2{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 .ofis-konusma{position:absolute;left:0;top:0;pointer-events:none;max-width:min(78%,420px);padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#0b2747;font:700 15px/1.35 Archivo,sans-serif;box-shadow:0 8px 22px rgba(4,20,44,.35);opacity:0;transition:opacity .25s}
 .ofis-konusma.acik{opacity:1}
 .ofis-konusma small{display:block;font:800 11px "Archivo Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#0b4f8a;margin-bottom:2px}
@@ -175,7 +201,8 @@ html.ao3d .res-head .room{display:none}
 .adimlar li:nth-child(1){animation-delay:calc(var(--sure)*.1)}.adimlar li:nth-child(2){animation-delay:calc(var(--sure)*.45)}.adimlar li:nth-child(3){animation-delay:calc(var(--sure)*.8)}
 @keyframes adim{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.ilerle i,.adimlar li{animation:none;opacity:1;width:100%}}
-@media(max-width:700px){html.ao3d body.flow .ofis{height:42vh}.ofis-konusma{font-size:14px;max-width:86%}}
+@media(max-width:700px){.ofis-konusma{font-size:14px;max-width:86%}}
+html.ao3d .res-head .room{display:none}
 @media(max-width:700px){.ofis{height:min(150vw,860px);border-radius:14px}.ofis-tag small{display:none}.ofis-tag{font-size:12.5px;padding:5px 9px}}
 @media(max-width:720px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}.phone{width:150px;height:216px;margin:0 auto;border-radius:22px}.phone .sc{inset:10px}.tiles i{height:38px}.finger{left:92px;top:62px;width:20px;height:20px}.cbtn{height:32px;font-size:13px}.bub{font-size:10px}.sold{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.phone .sc,.finger,.cbtn span,.bub{animation:none!important;opacity:1}.phone .s2,.phone .s3{display:none}.room .w,.room .d,.room .l{transition:none}}
@@ -1239,12 +1266,13 @@ const qs = () => ASKQ[cur](ans);
 
 function show(v) {
   ["vHome", "vAsk", "vRes"].forEach(id => $(id).classList.toggle("on", id === v));
+  document.body.classList.toggle("sonuc", v === "vRes");
   document.body.classList.toggle("flow", v !== "vHome");
   window.scrollTo({top: 0});
 }
 
 function home() {
-  $("grid").innerHTML = CATS.map(c => `<button class="card${store.done[c.id] ? " done" : ""}" type="button" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[c.id]}</svg><b>${esc(c.ad)}</b><small>${esc(c.oda === "" ? "" : short(c))}</small></button>`).join("");
+  $("grid").innerHTML = CATS.map(c => `<button class="card${store.done[c.id] ? " done" : ""}" type="button" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[c.id]}</svg><b>${esc(c.oda)}</b><small><span class="is">${esc(c.ad)}</span>${esc(ROLAD[c.id] || "")} · ${esc(short(c))}</small></button>`).join("");
   cur = null;
   if (location.hash) history.replaceState(null, "", location.pathname);
   show("vHome");
@@ -1266,7 +1294,7 @@ function ask() {
   const rol = ROLAD[cur] || "Ajan";
   let h = `<div class="sohbet">`;
   for (let j = 0; j < qi; j++) h += `<p class="sz ajan"><span>${esc(rol)}</span>${esc(list[j].s)}</p><p class="sz sen">${esc(ans[list[j].k] || "Atladım")}</p>`;
-  h += `</div><div class="ajan-sor"><span class="kim">${esc(rol)}${qi === 0 ? " · " + esc(cat().oda) : ""}</span><h2>${esc(q.s)}</h2></div>`;
+  h += `</div><div class="ajan-sor"><span class="kim">${esc(rol)}${qi === 0 ? " · " + esc(cat().oda) : ""}</span><h2>${esc(q.s)}</h2><p class="cevap-bas">Cevabın</p></div>`;
   if (q.t === "secim") {
     h += `<div class="opts">${q.o.map(o => `<button class="opt${ans[q.k] === o ? " sel" : ""}" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else {
@@ -1309,7 +1337,7 @@ function result() {
   const c = cat();
   let tool = MAIN[c.id];
   if (c.id === "esnaf" && ans.ne === "Logo") tool = tool.logo;
-  $("rTitle").textContent = c.ad + ": isteğin hazır";
+  $("rTitle").textContent = (ROLAD[c.id] || "Ajan") + " isteğini hazırladı";
   $("rSub").textContent = "Kopyala, " + tool.t + " açılınca yapıştır ve gönder." + (tool.sonra ? " " + tool.sonra : "");
   let txt = null;
   if (c.id === "asistan" && ans.konu === "Aylık bütçe") { const b = butce(ans); if (b) txt = b.t; else { ans.detay = "Gelir: " + (ans.gelir || "?") + "\nGiderler:\n" + (ans.giderler || "?"); ans.kisit = ans.hedef ? "ayda " + ans.hedef + " biriktirmek" : ""; } }
@@ -1380,7 +1408,7 @@ $("fb").addEventListener("submit", async e => {
 
 // 3D ofis köprüsü (ofis/ofis3d.js)
 window.AO = {
-  odalar: CATS.map(c => ({id: c.id, ad: c.ad, oda: c.oda, kisa: short(c), rol: ROLAD[c.id]})),
+  odalar: CATS.map(c => ({id: c.id, ad: c.ad, oda: c.oda, kisa: c.ad, rol: ROLAD[c.id]})),
   done: () => store.done,
   cur: () => cur,
   start: id => start(id)
